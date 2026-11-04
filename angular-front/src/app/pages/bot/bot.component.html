@@ -1,0 +1,57 @@
+<section class="chat-card">
+  <header class="chat-head">
+    <div class="bot-id">
+      <span class="bot-avatar"><i class="bi bi-robot"></i></span>
+      <div>
+        <strong>Assistant E-Bank</strong>
+        <small><span class="dot"></span> En ligne · connecté aux outils MCP</small>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm" (click)="clear()" [disabled]="messages().length === 0">
+      <i class="bi bi-arrow-counterclockwise"></i> Nouvelle conversation
+    </button>
+  </header>
+
+  <div class="chat-body" #scrollBox>
+    @if (messages().length === 0) {
+      <div class="welcome">
+        <span class="bot-avatar lg"><i class="bi bi-stars"></i></span>
+        <h2>Bonjour 👋 Comment puis-je vous aider ?</h2>
+        <p>Interrogez vos données bancaires (clients, comptes, soldes) en langage naturel.</p>
+        <div class="suggestions">
+          @for (s of suggestions; track s.text) {
+            <button class="suggestion" (click)="send(s.text)">
+              <i class="bi" [class]="'bi ' + s.icon"></i> {{ s.text }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @for (m of messages(); track m.id) {
+      <div class="msg" [class.user]="m.role === 'user'" [class.bot]="m.role === 'bot'">
+        @if (m.role === 'bot') { <span class="bot-avatar sm"><i class="bi bi-robot"></i></span> }
+        <div class="bubble" [class.error]="m.error">
+          @if (m.role === 'user') {
+            {{ m.content }}
+          } @else if (m.content) {
+            <markdown [data]="m.content"></markdown>
+          } @else {
+            <span class="typing"><i></i><i></i><i></i></span>
+          }
+          <time>{{ m.time | date: 'HH:mm' }}</time>
+        </div>
+      </div>
+    }
+  </div>
+
+  <footer class="chat-input">
+    <textarea rows="1" placeholder="Écrivez votre question… (Entrée pour envoyer, Maj+Entrée pour un saut de ligne)"
+              [(ngModel)]="draft" (keydown.enter)="onEnter($any($event))"></textarea>
+    @if (busy()) {
+      <button class="send-btn stop" (click)="stop()" title="Arrêter"><i class="bi bi-stop-fill"></i></button>
+    } @else {
+      <button class="send-btn" (click)="send()" [disabled]="!draft.trim()" title="Envoyer"><i class="bi bi-send-fill"></i></button>
+    }
+  </footer>
+</section>
