@@ -1,0 +1,55 @@
+<div class="app-shell" [class.sidebar-open]="sidebarOpen()">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-logo"><i class="bi bi-bank2"></i></span>
+      <span>
+        <strong>E-Bank</strong>
+        <small>Microservices</small>
+      </span>
+    </a>
+
+    <nav class="nav-list">
+      <span class="nav-label">Navigation</span>
+      @for (item of navItems; track item.path) {
+        <a class="nav-item" [routerLink]="item.path" routerLinkActive="active">
+          <i class="bi" [class]="'bi ' + item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-pill"><span class="dot"></span> Gateway :9999</div>
+      <small>Spring Boot · Eureka · Angular</small>
+    </div>
+  </aside>
+  <div class="sidebar-scrim" (click)="sidebarOpen.set(false)"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn d-lg-none" (click)="sidebarOpen.set(true)" aria-label="Menu">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="page-heading">
+        <h1>{{ pageTitle() }}</h1>
+        @if (pageSubtitle()) { <p>{{ pageSubtitle() }}</p> }
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" (click)="themeService.toggle()" [attr.aria-label]="'Changer de thème'">
+          <i class="bi" [class.bi-moon-stars-fill]="themeService.theme() === 'light'"
+             [class.bi-sun-fill]="themeService.theme() === 'dark'"></i>
+        </button>
+        <div class="user-chip">
+          <span class="avatar sm" style="background:#4f46e5">AD</span>
+          <span class="d-none d-md-inline">Admin</span>
+        </div>
+      </div>
+      <div class="top-progress" [class.active]="loading.isloading()"></div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+<app-toasts />
