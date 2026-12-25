@@ -1,0 +1,13 @@
+package com.ebank.creditservice;
+import java.security.*;import java.util.*;import java.time.*;import java.sql.Timestamp;
+import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.stereotype.Service;import org.springframework.transaction.annotation.Transactional;import org.springframework.http.HttpStatus;
+@Service class TelegramLinks {
+ private final JdbcTemplate db; private final SecureRandom random=new SecureRandom();
+ TelegramLinks(JdbcTemplate db){this.db=db;}
+ private String hash(String value){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
+ @Transactional public Map<String,Object> issue(String client){byte[] bytes=new byte[24];random.nextBytes(bytes);String code=Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);db.update("insert into telegram_code(code_hash,client_id,expires_at) values(?,?,now()+interval '5 minutes') on conflict(client_id) do update set code_hash=excluded.code_hash,expires_at=excluded.expires_at",hash(code),client);return Map.of("code",code,"expiresInSeconds",300);}
+ @Transactional public void bind(long telegram,String code){if(telegram<=0||code==null||!code.matches("[A-Za-z0-9_-]{32}"))throw CreditService.error(HttpStatus.BAD_REQUEST,"Code invalide");var ids=db.query("select client_id from telegram_code where code_hash=? and expires_at>now() for update",(r,n)->r.getString(1),hash(code));if(ids.isEmpty())throw CreditService.error(HttpStatus.BAD_REQUEST,"Code invalide ou expiré");String client=ids.getFirst();db.update("delete from telegram_link where client_id=?",client);int count=db.update("insert into telegram_link(telegram_id,client_id) values(?,?) on conflict(telegram_id) do nothing",telegram,client);if(count!=1)throw CreditService.error(HttpStatus.CONFLICT,"Compte Telegram déjà associé à une autre identité");db.update("delete from telegram_code where client_id=?",client);}
+ public String client(long telegram){return db.query("select client_id from telegram_link where telegram_id=?",(r,n)->r.getString(1),telegram).stream().findFirst().orElseThrow(()->CreditService.error(HttpStatus.FORBIDDEN,"Associez votre compte depuis Angular"));}
+ public boolean linked(String client){return Boolean.TRUE.equals(db.queryForObject("select exists(select 1 from telegram_link where client_id=?)",Boolean.class,client));}
+ @Transactional public void unlink(String client){db.update("delete from telegram_code where client_id=?",client);db.update("delete from telegram_link where client_id=?",client);}
+}
