@@ -1,0 +1,8 @@
+package com.ebank.credittelegram;
+import com.fasterxml.jackson.databind.JsonNode;import java.util.*;
+import org.springframework.beans.factory.annotation.Value;import org.springframework.scheduling.annotation.Scheduled;import org.springframework.stereotype.Component;import org.springframework.web.client.RestClient;
+@Component class TelegramPoller {
+ private final TelegramFlow flow;private final String token;private final RestClient http;private long offset=0;
+ TelegramPoller(TelegramFlow flow,@Value("${telegram.token:}") String token){this.flow=flow;this.token=token;var factory=new org.springframework.http.client.SimpleClientHttpRequestFactory();factory.setConnectTimeout(10000);factory.setReadTimeout(35000);http=RestClient.builder().requestFactory(factory).build();}
+ @Scheduled(fixedDelay=1000) public void poll(){if(token.isBlank())return;try{String base="https://api.telegram.org/bot"+token;JsonNode res=http.post().uri(base+"/getUpdates").body(Map.of("offset",offset,"timeout",20,"allowed_updates",List.of("message"))).retrieve().body(JsonNode.class);for(var u:res.path("result")){offset=Math.max(offset,u.path("update_id").asLong()+1);var m=u.path("message");if(!"private".equals(m.path("chat").path("type").asText())||!m.path("from").has("id")||!m.has("text"))continue;long user=m.path("from").path("id").asLong();long chat=m.path("chat").path("id").asLong();if(user!=chat)continue;String answer=flow.message(user,m.path("text").asText());http.post().uri(base+"/sendMessage").body(Map.of("chat_id",chat,"text",answer)).retrieve().toBodilessEntity();}}catch(Exception e){System.err.println("Telegram indisponible (vérifier token, réseau et absence d’un autre poller). "+e.getClass().getSimpleName());}}
+}

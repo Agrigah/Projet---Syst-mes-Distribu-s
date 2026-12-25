@@ -1,0 +1,13 @@
+package com.ebank.credittelegram;
+import com.fasterxml.jackson.databind.*;import java.util.*;import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.beans.factory.annotation.Value;import org.springframework.http.*;import org.springframework.stereotype.Component;import org.springframework.web.client.RestClient;
+@Component class McpClient {
+ private final RestClient http=client();private final ObjectMapper json;private final String url,tokenUrl,secret;private final AtomicLong sequence=new AtomicLong();
+ McpClient(ObjectMapper json,@Value("${credit.mcp.url}") String url,@Value("${oidc.token-url}") String tokenUrl,@Value("${oidc.bot-secret}") String secret){this.json=json;this.url=url;this.tokenUrl=tokenUrl;this.secret=secret;}
+ private static RestClient client(){var factory=new org.springframework.http.client.SimpleClientHttpRequestFactory();factory.setConnectTimeout(5000);factory.setReadTimeout(15000);return RestClient.builder().requestFactory(factory).build();}
+ private String token(){var form=new org.springframework.util.LinkedMultiValueMap<String,String>();form.add("grant_type","client_credentials");form.add("client_id","telegram-bot");form.add("client_secret",secret);JsonNode t=http.post().uri(tokenUrl).contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form).retrieve().body(JsonNode.class);return t.path("access_token").asText();}
+ private JsonNode send(String token,Map<String,Object> data){return http.post().uri(url).headers(h->h.setBearerAuth(token)).header("MCP-Protocol-Version","2025-03-26").accept(MediaType.APPLICATION_JSON,MediaType.TEXT_EVENT_STREAM).contentType(MediaType.APPLICATION_JSON).body(data).retrieve().body(JsonNode.class);}
+ private JsonNode request(String token,String method,Map<String,Object> params){var response=send(token,Map.of("jsonrpc","2.0","id",sequence.incrementAndGet(),"method",method,"params",params));if(response==null||response.has("error"))throw new IllegalStateException("Erreur MCP");return response.path("result");}
+ JsonNode call(String name,Map<String,Object> args) throws Exception {String token=token();request(token,"initialize",Map.of("protocolVersion","2025-03-26","capabilities",Map.of(),"clientInfo",Map.of("name","ebank-telegram","version","1.0.0")));send(token,Map.of("jsonrpc","2.0","method","notifications/initialized"));var result=request(token,"tools/call",Map.of("name",name,"arguments",args));String value=result.path("content").path(0).path("text").asText();if(result.path("isError").asBoolean())throw new ToolError(value);return json.readTree(value);}
+ static class ToolError extends RuntimeException {ToolError(String m){super(m);}}
+}
