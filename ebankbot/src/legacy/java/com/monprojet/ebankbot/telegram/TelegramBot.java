@@ -1,4 +1,5 @@
 package com.monprojet.ebankbot.telegram;
+// Archive non compilee : le canal Telegram actif est le service credittelegram.
 
 import com.monprojet.ebankbot.agents.EbankAIAgent;
 import jakarta.annotation.PostConstruct;
@@ -12,6 +13,7 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 
 @Component
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="legacy.external-bots.enabled",havingValue="true")
 public class TelegramBot extends TelegramLongPollingBot {
     @Value("${telegram.token}")
     private String telegramBotToken;

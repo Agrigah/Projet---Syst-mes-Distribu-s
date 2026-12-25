@@ -1,4 +1,5 @@
 package com.monprojet.ebankbot.discord;
+// Archive non compilee : ancien canal Discord, hors parcours web securise.
 
 import com.monprojet.ebankbot.agents.EbankAIAgent;
 import com.zgamelogic.discord.annotations.DiscordController;
@@ -7,6 +8,7 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 
 
 @DiscordController
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="legacy.external-bots.enabled",havingValue="true")
 public class DiscorBot {
     private EbankAIAgent ebankAIAgent;
 
