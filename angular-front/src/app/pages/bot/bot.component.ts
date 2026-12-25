@@ -63,9 +63,21 @@ export class BotComponent implements OnDestroy {
 
     this.sub = this.bot.stream(query, this.conversationId).subscribe({
       next: content => this.patch(botId, { content }),
-      error: () => {
+      error: (err: {status?: number}) => {
+        const status=err?.status ?? 0;
+        const detail: Record<number, string> = {
+          0: 'Connexion à la Gateway impossible.',
+          401: 'Session expirée. Reconnectez-vous.',
+          403: 'Accès réservé au conseiller.',
+          404: 'Route ou service assistant introuvable.',
+          429: 'Quota Gemini atteint. Réessayez plus tard.',
+          500: 'Erreur interne du service assistant. Consultez les logs ebankbot.',
+          502: 'La Gateway ne peut pas joindre ebankbot.',
+          503: 'Service ebankbot indisponible.',
+          504: 'Délai de réponse dépassé.'
+        };
         this.patch(botId, {
-          content: "Désolé, je n'arrive pas à joindre l'assistant. Vérifiez que le service **ebankbot** (port 8058) est démarré et que la clé API est configurée.",
+          content: `Erreur assistant ${status ? '(HTTP '+status+')' : '(réseau)'}. ${detail[status] || 'Vérifiez les logs du service ebankbot.'}`,
           streaming: false,
           error: true
         });

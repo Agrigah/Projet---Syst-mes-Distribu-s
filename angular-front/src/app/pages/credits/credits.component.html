@@ -1,0 +1,142 @@
+<section class="credit-workspace">
+  @if(error){<div class="alert alert-danger d-flex gap-2 align-items-start" role="alert"><i class="bi bi-exclamation-circle"></i><div>{{error}}</div></div>}
+  @if(message){<div class="alert alert-success d-flex gap-2 align-items-start" role="status"><i class="bi bi-check-circle"></i><div class="break-text">{{message}} @if(auth.customer && !auth.advisor && view==='new'){<a routerLink="/client/requests" class="alert-link ms-2">Voir mes crédits</a>}</div></div>}
+
+  @if(auth.advisor){
+    <div class="page-intro"><div><h2>Gestion des crédits</h2><p>Consultez les demandes de tous les clients et traitez les dossiers en attente.</p></div><button class="btn btn-ghost" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Actualiser</button></div>
+    <article class="card-x filter-card">
+      <div class="filter-heading"><i class="bi bi-calendar3"></i><div><strong>Période de dépôt</strong><small>Dates UTC, date de fin incluse.</small></div></div>
+      <div class="date-filters"><label class="field"><span>Du</span><input class="form-control" type="date" [(ngModel)]="from"></label><label class="field"><span>Au</span><input class="form-control" type="date" [(ngModel)]="to"></label><button class="btn btn-primary" (click)="load()" [disabled]="loading"><i class="bi bi-funnel"></i> Filtrer</button><button class="btn btn-ghost" (click)="clearFilters()" [disabled]="loading" title="Réinitialiser les filtres"><i class="bi bi-x-lg"></i> Réinitialiser</button></div>
+    </article>
+    <div class="credit-kpis">
+      <article class="credit-kpi"><span class="metric-icon amber"><i class="bi bi-hourglass-split"></i></span><div><small>En attente</small><strong>{{statsLoaded?stats.pending:'—'}}</strong></div></article>
+      <article class="credit-kpi"><span class="metric-icon green"><i class="bi bi-check-circle"></i></span><div><small>Acceptées</small><strong>{{statsLoaded?stats.accepted:'—'}}</strong></div></article>
+      <article class="credit-kpi"><span class="metric-icon red"><i class="bi bi-x-circle"></i></span><div><small>Refusées</small><strong>{{statsLoaded?stats.refused:'—'}}</strong></div></article>
+      <article class="credit-kpi"><span class="metric-icon teal"><i class="bi bi-stopwatch"></i></span><div><small>Délai moyen</small><strong>{{statsLoaded?averageDelay:'—'}}</strong>@if(statsLoaded && stats.averageHours!==null){<small>{{stats.averageHours|number:'1.0-4'}} h</small>}</div></article>
+    </div>
+    <ng-container *ngTemplateOutlet="requestTable"></ng-container>
+  } @else if(auth.customer){
+    @switch(view){
+      @case('overview'){
+        <div class="client-hero">
+          <div class="hero-content">
+            <div class="hero-kicker"><i class="bi bi-person-circle"></i> Espace client</div>
+            <h2>Bonjour, {{auth.username}} !</h2>
+            <p>Retrouvez vos demandes de crédit, suivez leur avancement et gérez votre espace en toute simplicité.</p>
+            <a class="btn hero-button" routerLink="/client/new-credit"><i class="bi bi-plus-lg"></i> Nouvelle demande <i class="bi bi-arrow-right ms-2"></i></a>
+          </div>
+          <div class="hero-visual" aria-hidden="true"><div class="hero-circle circle-one"></div><div class="hero-circle circle-two"></div><div class="hero-card"><div class="hero-card-top"><i class="bi bi-bank2"></i><span>E-Bank</span></div><div class="hero-card-lines"><span></span><span></span></div><i class="bi bi-shield-check hero-shield"></i></div></div>
+        </div>
+        <div class="credit-kpis">
+          <article class="credit-kpi"><span class="metric-icon teal"><i class="bi bi-folder2-open"></i></span><div><small>Total des demandes</small><strong>{{requestsLoaded?requests.length:'—'}}</strong></div></article>
+          <article class="credit-kpi"><span class="metric-icon amber"><i class="bi bi-hourglass-split"></i></span><div><small>En attente</small><strong>{{requestsLoaded?pending:'—'}}</strong></div></article>
+          <article class="credit-kpi"><span class="metric-icon green"><i class="bi bi-check-circle"></i></span><div><small>Acceptées</small><strong>{{requestsLoaded?accepted:'—'}}</strong></div></article>
+          <article class="credit-kpi"><span class="metric-icon red"><i class="bi bi-x-circle"></i></span><div><small>Refusées</small><strong>{{requestsLoaded?refused:'—'}}</strong></div></article>
+        </div>
+        <div class="client-quick-grid">
+          <a class="quick-action" routerLink="/client/requests"><span class="metric-icon teal"><i class="bi bi-file-earmark-text"></i></span><div><strong>Suivre mes crédits</strong><small>Consulter le détail de vos demandes</small></div><i class="bi bi-chevron-right"></i></a>
+          <a class="quick-action" routerLink="/client/notifications"><span class="metric-icon amber"><i class="bi bi-bell"></i></span><div><strong>Notifications</strong><small>{{noticesLoaded ? notifications.length+' notification(s)' : 'Consulter vos décisions'}}</small></div><i class="bi bi-chevron-right"></i></a>
+          <a class="quick-action" routerLink="/client/telegram"><span class="metric-icon sky"><i class="bi bi-telegram"></i></span><div><strong>Mon compte Telegram</strong><small>{{linkLoaded ? (linked?'Compte associé':'Associer mon compte'):'Gérer la liaison'}}</small></div><i class="bi bi-chevron-right"></i></a>
+        </div>
+        <ng-container *ngTemplateOutlet="requestTable"></ng-container>
+      }
+      @case('new'){
+        <div class="page-intro"><div><h2>Déposer une demande</h2><p>Renseignez le montant et la durée souhaités, puis confirmez votre dépôt.</p></div><a class="btn btn-ghost" routerLink="/client/requests"><i class="bi bi-clock-history"></i> Mes crédits</a></div>
+        <div class="credit-detail-grid">
+          <article class="card-x form-panel">
+            <header class="card-x-head"><h2><i class="bi bi-file-earmark-plus me-2 text-brand"></i>{{draft?'Vérifier votre demande':'Informations du crédit'}}</h2></header>
+            <div class="panel-body">
+              <div class="form-steps"><span [class.current]="!draft"><b>1</b> Saisie</span><i class="bi bi-chevron-right"></i><span [class.current]="!!draft"><b>2</b> Confirmation</span></div>
+              @if(!draft){
+                <form class="credit-form" (ngSubmit)="prepare()">
+                  <label class="field"><span>Montant souhaité</span><div class="input-unit"><input name="amount" aria-label="Montant souhaité en MAD" class="form-control" type="number" min="0.01" max="1000000000" step="0.01" placeholder="Ex. 15 000" [(ngModel)]="amount" required><span>MAD</span></div></label>
+                  <label class="field"><span>Durée du crédit</span><div class="input-unit"><input name="duration" aria-label="Durée en mois" class="form-control" type="number" min="1" max="360" step="1" placeholder="Ex. 12" [(ngModel)]="duration" required><span>mois</span></div><small class="muted">Entre 1 et 360 mois.</small></label>
+                  <button type="submit" class="btn btn-primary justify-content-center"><i class="bi bi-arrow-right-circle"></i> Récapituler</button>
+                </form>
+              } @else {
+                <div class="recap-box"><div><small>Montant demandé</small><strong>{{draft.amount|number:'1.2-2'}} <span>MAD</span></strong></div><div><small>Durée</small><strong>{{draft.duration}} <span>mois</span></strong></div></div>
+                <p class="muted">Vérifiez ces informations. La demande ne sera enregistrée qu'après votre confirmation.</p>
+                <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" [disabled]="busy" (click)="confirm()"><i class="bi bi-check2-circle"></i> {{busy?'Enregistrement…':'Confirmer le dépôt'}}</button><button class="btn btn-ghost" [disabled]="busy" (click)="draft=null">Modifier</button></div>
+              }
+            </div>
+          </article>
+          <article class="card-x"><header class="card-x-head"><h2>Comment ça marche ?</h2></header><div class="panel-body process-list">
+            <div><span class="metric-icon teal"><i class="bi bi-pencil-square"></i></span><div><strong>1. Déposez votre demande</strong><p>Confirmez le montant et la durée. Une référence unique vous sera attribuée.</p></div></div>
+            <div><span class="metric-icon amber"><i class="bi bi-hourglass-split"></i></span><div><strong>2. Analyse du conseiller</strong><p>Votre demande reste en attente jusqu'à la décision.</p></div></div>
+            <div><span class="metric-icon green"><i class="bi bi-bell"></i></span><div><strong>3. Recevez la décision</strong><p>Retrouvez le statut et le motif dans vos crédits et vos notifications.</p></div></div>
+          </div></article>
+        </div>
+      }
+      @case('requests'){
+        <div class="page-intro"><div><h2>Historique de mes demandes</h2><p>Retrouvez les crédits déposés depuis Angular et Telegram.</p></div><a class="btn btn-primary" routerLink="/client/new-credit"><i class="bi bi-plus-lg"></i> Nouvelle demande</a></div>
+        <ng-container *ngTemplateOutlet="requestTable"></ng-container>
+      }
+      @case('notifications'){
+        <div class="page-intro"><div><h2>Mes notifications</h2><p>Les décisions de votre conseiller apparaissent ici.</p></div><button class="btn btn-ghost" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Actualiser</button></div>
+        <article class="card-x"><header class="card-x-head"><h2>Décisions reçues</h2>@if(noticesLoaded){<span class="count-pill">{{notifications.length}}</span>}</header>
+          @if(!noticesLoaded){<div class="empty"><i class="bi bi-bell"></i>{{loading?'Chargement…':'Notifications indisponibles.'}}</div>}
+          @else{@for(n of notifications;track n.eventId){<div class="notice-row"><span class="metric-icon" [class.green]="n.status==='ACCEPTED'" [class.red]="n.status==='REFUSED'"><i class="bi" [class.bi-check-circle]="n.status==='ACCEPTED'" [class.bi-x-circle]="n.status==='REFUSED'"></i></span><div class="notice-main"><strong>Demande {{status(n.status).toLowerCase()}}</strong><div class="mono break-text">{{n.reference}}</div><p>{{n.reason}}</p></div><time class="muted">{{n.createdAt|date:'dd/MM/yyyy HH:mm'}}</time></div>}@empty{<div class="empty"><i class="bi bi-bell-slash"></i><strong>Aucune notification</strong><p class="mb-0">Vous serez informé ici lorsqu'un conseiller prendra une décision.</p></div>}}
+        </article>
+      }
+      @case('telegram'){
+        <div class="page-intro"><div><h2>Association Telegram</h2><p>Déposez et suivez vos demandes depuis votre chatbot E-Bank.</p></div><button class="btn btn-ghost" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Actualiser</button></div>
+        <div class="credit-detail-grid">
+          <article class="card-x"><header class="card-x-head"><h2><i class="bi bi-telegram me-2 text-brand"></i>Connexion au chatbot</h2><span class="credit-status" [class.accepted]="linkLoaded&&linked" [class.pending]="linkLoaded&&!linked"><i class="bi bi-circle-fill"></i>{{linkLoaded?(linked?'Associé':'Non associé'):'Indisponible'}}</span></header><div class="panel-body">
+            <p class="muted">Liez votre compte Telegram à votre identité E-Bank en générant un code à usage unique, valable 5 minutes.</p>
+            <button class="btn btn-primary" (click)="issue()" [disabled]="busy"><i class="bi bi-key"></i> Générer un code</button>
+            @if(code){<div class="telegram-code"><strong>Envoyez cette commande au bot en conversation privée :</strong><code>/link {{code}}</code><button class="btn btn-ghost btn-sm" (click)="copyCode()"><i class="bi bi-copy"></i> Copier la commande</button><small class="muted">Ne partagez pas ce code. Actualisez après l'association.</small></div>}
+            @if(linked){<div class="unlink-area"><button class="btn btn-outline-danger" (click)="unlink()"><i class="bi bi-link-45deg"></i> Dissocier le compte</button></div>}
+          </div></article>
+          <article class="card-x"><header class="card-x-head"><h2>Commandes disponibles</h2></header><div class="panel-body commands-list">
+            <div><code>/credit</code><span>Déposer une nouvelle demande de crédit.</span></div><div><code>/status</code><span>Consulter le statut de vos demandes.</span></div><div><code>/cancel</code><span>Annuler un échange avant confirmation.</span></div>
+          </div></article>
+        </div>
+      }
+      @case('profile'){
+        <div class="page-intro"><div><h2>Mon profil</h2><p>Consultez votre identité bancaire et les informations de votre session.</p></div></div>
+        <div class="credit-detail-grid">
+          <article class="card-x"><header class="card-x-head"><h2>Informations du compte</h2></header><div class="panel-body"><div class="profile-heading"><span class="avatar profile-large">{{initials}}</span><div><h3>{{auth.username}}</h3><span class="credit-status accepted"><i class="bi bi-shield-check"></i> Authentifié</span></div></div><dl class="detail-list mt-3"><div><dt>Identifiant de connexion</dt><dd>{{auth.username}}</dd></div><div><dt>Rôle</dt><dd>Client</dd></div><div><dt>Authentification</dt><dd>Keycloak / OIDC</dd></div><div><dt>Compte Telegram</dt><dd>{{linkLoaded?(linked?'Associé':'Non associé'):'Indisponible'}}</dd></div></dl></div></article>
+          <article class="card-x"><header class="card-x-head"><h2>Sécurité et services</h2></header><div class="panel-body profile-actions"><a class="quick-action" routerLink="/client/telegram"><span class="metric-icon sky"><i class="bi bi-telegram"></i></span><div><strong>Gérer Telegram</strong><small>Associer ou dissocier votre compte</small></div><i class="bi bi-chevron-right"></i></a><button class="btn btn-outline-danger" (click)="auth.logout()"><i class="bi bi-box-arrow-right"></i> Se déconnecter</button></div></article>
+        </div>
+      }
+    }
+  }
+</section>
+
+<ng-template #requestTable>
+  <article class="card-x credit-table-card">
+    <header class="card-x-head credit-table-head">
+      <div><h2>{{auth.advisor?'Demandes de tous les clients':(view==='overview'?'Dernières demandes':'Mes demandes de crédit')}}</h2><small class="muted">{{requestsLoaded?requests.length+' demande(s) au total':'Suivi des dépôts'}}</small></div>
+      <div class="d-flex gap-2 flex-wrap">
+        @if(!auth.advisor&&view==='overview'){<a class="btn btn-ghost btn-sm" routerLink="/client/requests">Tout afficher <i class="bi bi-arrow-right"></i></a>}
+        <button class="btn btn-ghost btn-sm" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i><span>Actualiser</span></button>
+      </div>
+    </header>
+    @if(auth.advisor||view==='requests'){
+      <div class="credit-search">
+        <label class="search-box"><i class="bi bi-search"></i><input [(ngModel)]="search" placeholder="Rechercher une référence, un montant…" aria-label="Rechercher une demande"></label>
+        <label class="status-filter"><span class="visually-hidden">Filtrer par statut</span><select class="form-select" [(ngModel)]="statusFilter"><option value="ALL">Tous les statuts</option><option value="PENDING">En attente</option><option value="ACCEPTED">Acceptées</option><option value="REFUSED">Refusées</option></select></label>
+      </div>
+    }
+    <div class="table-responsive">
+      <table class="table-x credit-table">
+        <thead><tr><th>Référence</th>@if(auth.advisor){<th>Client</th>}<th>Montant</th><th>Durée</th><th>Canal</th><th>Dépôt</th><th>Statut</th><th>Motif / décision</th></tr></thead>
+        <tbody>
+          @if(!requestsLoaded){<tr><td [attr.colspan]="auth.advisor?8:7"><div class="empty"><i class="bi bi-folder2-open"></i>{{loading?'Chargement des demandes…':'Demandes indisponibles. Actualisez pour réessayer.'}}</div></td></tr>}
+          @else{@for(c of shownRequests;track c.reference){
+            <tr>
+              <td><span class="credit-reference" [title]="c.reference">{{c.reference}}</span></td>
+              @if(auth.advisor){<td><span class="credit-reference muted" [title]="c.clientId">{{c.clientId}}</span></td>}
+              <td class="credit-amount">{{c.amount|number:'1.2-2'}} <small>MAD</small></td>
+              <td class="no-wrap">{{c.duration}} mois</td>
+              <td><span class="channel-label"><i class="bi" [class.bi-telegram]="c.channel==='TELEGRAM'" [class.bi-window]="c.channel==='ANGULAR'"></i>{{c.channel==='ANGULAR'?'Angular':c.channel==='TELEGRAM'?'Telegram':c.channel}}</span></td>
+              <td class="no-wrap">{{c.submittedAt|date:'dd/MM/yyyy'}}<small class="d-block muted">{{c.submittedAt|date:'HH:mm'}}</small></td>
+              <td><span class="credit-status" [class.pending]="c.status==='PENDING'" [class.accepted]="c.status==='ACCEPTED'" [class.refused]="c.status==='REFUSED'"><i class="bi bi-circle-fill"></i>{{status(c.status)}}</span></td>
+              <td class="decision-cell">@if(auth.advisor&&c.status==='PENDING'){<input class="form-control mb-2" placeholder="Motif obligatoire" aria-label="Motif de décision" maxlength="1000" [(ngModel)]="reasons[c.reference]"><div class="d-flex gap-2"><button class="btn btn-sm btn-success" [disabled]="busy||!reasons[c.reference]?.trim()" (click)="decide(c,'ACCEPTED')">Accepter</button><button class="btn btn-sm btn-danger" [disabled]="busy||!reasons[c.reference]?.trim()" (click)="decide(c,'REFUSED')">Refuser</button></div>}@else{<span class="break-text">{{c.reason||'—'}}</span>@if(c.decidedAt){<small class="d-block muted">{{c.decidedAt|date:'dd/MM/yyyy HH:mm'}}</small>}}</td>
+            </tr>
+          }@empty{<tr><td [attr.colspan]="auth.advisor?8:7"><div class="empty"><i class="bi bi-folder2-open"></i><strong>{{requests.length?'Aucun résultat':'Aucune demande'}}</strong><p class="mb-0">{{requests.length?'Modifiez vos filtres.':'Les demandes enregistrées apparaîtront ici.'}}</p></div></td></tr>}}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</ng-template>

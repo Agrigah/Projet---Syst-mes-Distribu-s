@@ -27,13 +27,17 @@ export class CustomersComponent implements OnInit {
   showForm = signal(false);
   saving = signal(false);
   toDelete = signal<Customer | null>(null);
+  accessFor = signal<Customer | null>(null);
+  formError = signal('');
 
   readonly initials = initials;
   readonly color = avatarColor;
 
   form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, Validators.email]]
+    email: ['', [Validators.required, Validators.email]],
+    username: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9._-]{3,50}$/)]],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128)]]
   });
 
   filtered = computed(() => {
@@ -65,24 +69,39 @@ export class CustomersComponent implements OnInit {
     });
   }
 
-  openForm() { this.form.reset({ name: '', email: '' }); this.showForm.set(true); }
+  openForm() { this.accessFor.set(null); this.formError.set(''); this.form.reset({ name: '', email: '', username:'', password:'' }); this.showForm.set(true); }
+
+  openAccess(c:Customer) {
+    this.accessFor.set(c); this.formError.set('');
+    const username=c.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9._-]+/g,'.').slice(0,50);
+    this.form.reset({name:c.name,email:c.email,username,password:''});this.showForm.set(true);
+  }
+  closeForm(){if(this.saving())return;this.form.reset();this.showForm.set(false);this.formError.set('');this.accessFor.set(null);}
 
   @HostListener('document:keydown.escape')
-  closeAll() { this.showForm.set(false); this.toDelete.set(null); }
+  closeAll() { this.closeForm(); this.toDelete.set(null); }
 
   submit() {
+    if (this.saving()) return;
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.saving.set(true);
-    this.customerApi.create(this.form.getRawValue()).subscribe({
-      next: c => {
+    this.formError.set('');
+    const values=this.form.getRawValue();
+    const existing=this.accessFor();
+    const request=existing?.id
+      ?this.customerApi.createAccess(existing.id,values.username,values.password)
+      :this.customerApi.createWithAccess(values);
+    request.subscribe({
+      next: result => {
         this.saving.set(false);
-        this.showForm.set(false);
-        this.toast.success(`Client « ${c.name} » ajouté avec succès.`);
+        this.closeForm();
+        this.toast.success(`Accès client créé : ${result.username}. Rôle CLIENT attribué.`);
         this.load();
       },
-      error: () => {
+      error: e => {
         this.saving.set(false);
-        this.toast.error("Échec de l'ajout du client.");
+        this.formError.set(e?.error?.message || "Création impossible. Vérifiez Keycloak et la Gateway.");
+        this.load();
       }
     });
   }
@@ -103,7 +122,7 @@ export class CustomersComponent implements OnInit {
     });
   }
 
-  invalid(name: 'name' | 'email'): boolean {
+  invalid(name: 'name' | 'email' | 'username' | 'password'): boolean {
     const ctrl = this.form.controls[name];
     return ctrl.invalid && (ctrl.touched || ctrl.dirty);
   }

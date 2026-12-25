@@ -35,6 +35,9 @@
               <td><a class="mail" [href]="'mailto:' + c.email">{{ c.email }}</a></td>
               <td class="text-center"><span class="badge-x">{{ accountCount().get(c.id!) ?? 0 }}</span></td>
               <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary me-2" title="Créer un compte de connexion Keycloak" (click)="openAccess(c)">
+                  <i class="bi bi-person-plus"></i> Créer un accès
+                </button>
                 <button class="icon-btn danger" title="Supprimer" (click)="toDelete.set(c)">
                   <i class="bi bi-trash3"></i>
                 </button>
@@ -55,29 +58,42 @@
 </article>
 
 @if (showForm()) {
-  <div class="modal-x" (click)="showForm.set(false)">
-    <form class="modal-card" [formGroup]="form" (ngSubmit)="submit()" (click)="$event.stopPropagation()">
+  <div class="modal-x" (click)="closeForm()">
+    <form class="modal-card customer-access-modal" [formGroup]="form" (ngSubmit)="submit()" (click)="$event.stopPropagation()">
       <header>
-        <h3>Nouveau client</h3>
-        <button type="button" class="icon-btn" (click)="showForm.set(false)"><i class="bi bi-x-lg"></i></button>
+        <h3>{{accessFor() ? 'Créer un accès client' : 'Nouveau client et accès'}}</h3>
+        <button type="button" class="icon-btn" [disabled]="saving()" (click)="closeForm()"><i class="bi bi-x-lg"></i></button>
       </header>
       <div class="modal-body-x">
+        @if(formError()){<div class="alert alert-danger mb-0" role="alert">{{formError()}}</div>}
         <label class="field">
           <span>Nom complet</span>
-          <input type="text" formControlName="name" placeholder="Ex : Fatima Zahra" [class.is-invalid]="invalid('name')">
+          <input type="text" formControlName="name" placeholder="Ex : Fatima Zahra" [readOnly]="!!accessFor()" [class.is-invalid]="invalid('name')">
           @if (invalid('name')) { <small class="err">Le nom est obligatoire (2 caractères minimum).</small> }
         </label>
         <label class="field">
           <span>Adresse e-mail</span>
-          <input type="email" formControlName="email" placeholder="nom@exemple.com" [class.is-invalid]="invalid('email')">
+          <input type="email" formControlName="email" placeholder="nom@exemple.com" [readOnly]="!!accessFor()" [class.is-invalid]="invalid('email')">
           @if (invalid('email')) { <small class="err">Saisissez une adresse e-mail valide.</small> }
         </label>
+        <div class="border-top pt-3"><strong><i class="bi bi-shield-lock me-2 text-brand"></i>Identifiants de connexion</strong><p class="muted small mb-0">Le rôle CLIENT est attribué automatiquement dans Keycloak.</p></div>
+        <label class="field">
+          <span>Identifiant</span>
+          <input type="text" formControlName="username" autocomplete="off" placeholder="Ex : mustapha" [class.is-invalid]="invalid('username')">
+          @if(invalid('username')){<small class="err">3 à 50 caractères : lettres, chiffres, point, tiret ou underscore.</small>}
+        </label>
+        <label class="field">
+          <span>Mot de passe initial</span>
+          <input type="password" formControlName="password" autocomplete="new-password" placeholder="Au moins 8 caractères" [class.is-invalid]="invalid('password')">
+          @if(invalid('password')){<small class="err">Le mot de passe doit contenir 8 à 128 caractères.</small>}
+        </label>
+        <small class="muted"><i class="bi bi-lock me-1"></i> Le mot de passe est géré par Keycloak, jamais stocké dans la fiche bancaire.</small>
       </div>
       <footer>
-        <button type="button" class="btn btn-ghost" (click)="showForm.set(false)">Annuler</button>
+        <button type="button" class="btn btn-ghost" [disabled]="saving()" (click)="closeForm()">Annuler</button>
         <button type="submit" class="btn btn-brand" [disabled]="saving()">
           @if (saving()) { <span class="spinner-border spinner-border-sm"></span> }
-          Enregistrer
+          {{accessFor() ? 'Créer l’accès' : 'Créer le client'}}
         </button>
       </footer>
     </form>

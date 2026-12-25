@@ -10,14 +10,14 @@
 } @else {
   <section class="kpi-grid">
     <article class="kpi">
-      <span class="kpi-icon" style="--c:#4f46e5"><i class="bi bi-people-fill"></i></span>
+      <span class="kpi-icon" style="--c:#087f73"><i class="bi bi-people-fill"></i></span>
       <div>
         <small>Clients</small>
         @if (loading()) { <div class="skeleton w-60"></div> } @else { <strong>{{ customers().length }}</strong> }
       </div>
     </article>
     <article class="kpi">
-      <span class="kpi-icon" style="--c:#06b6d4"><i class="bi bi-credit-card-2-front-fill"></i></span>
+      <span class="kpi-icon" style="--c:#2798be"><i class="bi bi-credit-card-2-front-fill"></i></span>
       <div>
         <small>Comptes ouverts</small>
         @if (loading()) { <div class="skeleton w-60"></div> } @else { <strong>{{ accounts().length }}</strong> }
