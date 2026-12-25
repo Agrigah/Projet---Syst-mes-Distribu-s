@@ -277,29 +277,107 @@ Les captures de la démonstration partagées montrent les deux demandes distinct
 
 Le tableau de bord indiquait **1 demande en attente, 1 acceptée, 0 refusée** et un délai moyen de **0,0332 h** (environ 2 minutes). La commande Telegram `/status` a affiché les mêmes statuts.
 
-### Captures du projet bancaire initial
+### Captures de la version finale (24–25 décembre 2026)
 
-Les images ci-dessous sont les captures réelles du socle E-Bank conservé dans le dépôt, avant la refonte de la palette et l'ajout des écrans de crédit. Elles illustrent les modules historiques, et non les tests de la nouvelle fonctionnalité.
+Les 13 captures suivantes proviennent de la démonstration réelle sur données fictives. Les champs e-mail et le code Telegram ont été occultés de façon permanente sur les copies destinées au dépôt. Le contenu fonctionnel est conservé.
 
-#### Tableau de bord — mode clair
+#### Espace client — vue d’ensemble
 
-![Tableau de bord bancaire, données fictives](docs/screenshots/dashboard.png)
+Le client `client1` est authentifié et retrouve ses indicateurs personnels et les crédits déposés sur les deux canaux.
 
-#### Tableau de bord — mode sombre
+![Vue d’ensemble client](docs/screenshots/complement/01-client-vue-ensemble.webp)
 
-![Tableau de bord bancaire en mode sombre](docs/screenshots/dashboard-dark.png)
+#### Dépôt et historique des crédits
 
-#### Gestion des comptes bancaires
+La demande depuis Angular commence par un formulaire de saisie. L’historique confirme que le même client dispose de deux demandes distinctes avec leur canal, leur montant et leur état.
 
-![Liste des comptes bancaires de démonstration](docs/screenshots/comptes.png)
+![Nouvelle demande Angular](docs/screenshots/complement/02-nouvelle-demande.webp)
 
-#### Assistant IA
+![Historique des demandes du client](docs/screenshots/complement/03-mes-credits.webp)
 
-![Interface de l'assistant bancaire connecté aux outils MCP](docs/screenshots/assistant-ia.png)
+<details>
+<summary>Association Telegram et profil du client</summary>
 
-### Captures de la nouvelle version à joindre
+#### Association du compte Telegram
 
-Les captures crédit détaillées doivent être ajoutées au dossier `docs/screenshots/complement/` après suppression des informations sensibles (e-mails privés, autres conversations Telegram, codes d'association, jetons et mots de passe). Voir la [grille de démonstration complète](docs/scenarios.md). Les tests non illustrés ne sont pas considérés comme validés sur la seule base de ces images historiques.
+L’identité E-Bank est associée au compte du bot.
+
+![Association du compte Telegram](docs/screenshots/complement/04-association-telegram.webp)
+
+#### Profil client
+
+Session authentifiée Keycloak/OIDC, rôle Client et compte Telegram associé.
+
+![Profil client](docs/screenshots/complement/05-profil-client.webp)
+
+</details>
+
+### Dépôt Telegram via MCP et extension de suivi
+
+Le bot reçoit le montant de 15 000 MAD et la durée de 12 mois, demande une confirmation explicite, puis communique une référence. La commande `/status` affiche la demande Telegram acceptée et la demande Angular en attente.
+
+![Conversation Telegram : association, confirmation, référence et suivi](docs/screenshots/complement/06-telegram-mcp.png)
+
+### Espace conseiller — décision et indicateurs
+
+Le conseiller consulte les deux dossiers, dispose du filtre de période et voit les compteurs de crédit. Après la décision sur le dossier Telegram : 1 en attente, 1 acceptée, 0 refusée, délai moyen 2 minutes.
+
+![Pilotage des demandes de crédit](docs/screenshots/complement/07-conseiller-credits.webp)
+
+<details>
+<summary>Thème sombre et traitement d’un dossier en attente</summary>
+
+#### Gestion des crédits – thème sombre
+
+Même vue, avec les actions de traitement pour le dossier en attente.
+
+![Gestion des crédits – thème sombre](docs/screenshots/complement/08-conseiller-credits-dark.webp)
+
+</details>
+
+### Autres fonctionnalités bancaires
+
+Le tableau de bord bancaire (distinct des indicateurs de crédit), les clients, les comptes et l’assistant IA ont également été modernisés.
+
+![Tableau de bord bancaire](docs/screenshots/complement/13-dashboard-bancaire.webp)
+
+<details>
+<summary>Gestion des clients, des comptes bancaires et détail d’un compte</summary>
+
+#### Gestion des clients
+
+Fiches clients et nombre de comptes ; adresses e-mail masquées.
+
+![Gestion des clients](docs/screenshots/complement/09-clients.png)
+
+#### Liste des comptes bancaires
+
+Recherche, filtre par type, pagination et soldes de démonstration.
+
+![Liste des comptes bancaires](docs/screenshots/complement/10-comptes-bancaires.webp)
+
+#### Détails d’un compte bancaire
+
+Solde, type, date de création et titulaire ; e-mail masqué.
+
+![Détails d’un compte bancaire](docs/screenshots/complement/11-detail-compte.png)
+
+</details>
+
+<details>
+<summary>Assistant IA Gemini connecté aux outils MCP</summary>
+
+#### Assistant IA Gemini
+
+Réponse à une question sur les clients via l’assistant connecté aux outils MCP ; adresses e-mail masquées.
+
+![Assistant IA Gemini](docs/screenshots/complement/12-assistant-ia.png)
+
+</details>
+
+Retrouvez les 13 images dans la [galerie des captures](docs/screenshots/complement/README.md). Les captures de la version initiale sont conservées dans [docs/screenshots](docs/screenshots/) comme archives, sans être confondues avec la nouvelle interface.
+
+> **Validation à compléter :** la capture de la vue client indique 0 notification. Elle ne valide donc pas la reprise du consommateur Kafka ni le rejeu idempotent. Les tests API HTTP 403/404, annulation Telegram avant confirmation et notification/rejeu Kafka doivent encore être démontrés conformément à la [grille de scénarios](docs/scenarios.md).
 
 ## API et sécurité
 
