@@ -1,32 +1,32 @@
-server:
-  port: 9999
-
 spring:
-  application:
-    name: gatewayservice
   cloud:
     gateway:
-      discovery:
-        locator:
-          enabled: false
-      routes:
-        - id: ebank-service-route
-          uri: lb://EBANKSERVICE
-          predicates:
-            - Path=/EBANKSERVICE/**
-          filters:
-            - RewritePath=/EBANKSERVICE/(?<segment>.*), /${segment}
-#spring:
-#  cloud:
-#    gateway:
-#      server:
-#        webflux:
-#          routes:
-#            - id: r1
-#              uri: http://localhost:8056
-#              predicates:
-#                - Path=/customers/**
-#            - id: r2
-#              uri: http://localhost:8057
-#              predicates:
-#                - Path=/accounts/**
+      server:
+        webflux:
+          routes:
+            - id: credits
+              uri: ${CREDIT_URL:http://localhost:8059}
+              predicates:
+                - Path=/api/credits/**,/api/credits
+            - id: notifications
+              uri: ${NOTIFICATION_URL:http://localhost:8060}
+              predicates:
+                - Path=/api/notifications/**,/api/notifications
+            - id: customers
+              uri: lb://CUSTOMERSERVICE
+              predicates:
+                - Path=/CUSTOMERSERVICE/**
+              filters:
+                - StripPrefix=1
+            - id: accounts
+              uri: lb://EBANKSERVICE
+              predicates:
+                - Path=/EBANKSERVICE/**
+              filters:
+                - StripPrefix=1
+            - id: legacybot
+              uri: ${EBANKBOT_URL:http://localhost:8058}
+              predicates:
+                - Path=/EBANKBOT/**
+              filters:
+                - StripPrefix=1
