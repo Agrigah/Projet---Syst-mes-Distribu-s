@@ -27,6 +27,13 @@
 
 	<modules>
 		<module>customerservice</module>
+<module>discoveryservice</module>
+<module>gatewayservice</module>
+<module>ebankservice</module>
+<module>ebankbot</module>
+<module>creditservice</module>
+<module>notificationservice</module>
+<module>credittelegram</module>
 
 	</modules>
 

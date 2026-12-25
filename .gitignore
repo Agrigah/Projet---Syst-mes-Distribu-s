@@ -31,3 +31,16 @@ build/
 
 ### VS Code ###
 .vscode/
+
+.env
+.env.*
+!.env.example
+**/target/
+**/node_modules/
+**/dist/
+
+# Caches et fichiers locaux
+.docker-local/
+**/.angular/
+historique.txt
+*.log
