@@ -522,7 +522,7 @@ Le script de démonstration crée une demande fictive supplémentaire, vérifie 
 | Client1 dépose par Angular et Telegram | Deux canaux dans le même historique | [Historique](docs/screenshots/final/07-mes-credits.png) |
 | Client2 consulte une demande de client1 | **HTTP 403 sur l'API déployée**, HTTP 404 en test isolé : accès interdit dans les deux cas | [Journal réel](docs/validation/Preuve_HTTP_API_reelle.png) |
 | Un client tente d'accéder au tableau de bord et de décider | **HTTP 403 pour les deux opérations**, vérifié sur l'API déployée et en test isolé | [Journal réel](docs/validation/Preuve_HTTP_API_reelle.png) |
-| Annulation Telegram avant confirmation | Aucun appel à l'outil de création ; 7 tests unitaires réussis, aucun échec | [Journal](docs/validation/Preuve_tests_unitaires_Telegram.png) |
+| Annulation Telegram avant confirmation | **Réussi sur le bot réel** : brouillon de 25 000 MAD annulé, les cinq demandes précédentes restent visibles ; 7 tests unitaires réussis | [Capture réelle](docs/validation/telegram-annulation-reelle.webp) · [Journal JUnit](docs/validation/Preuve_tests_unitaires_Telegram.png) |
 | Notifications reçues après décision | 4 notifications visibles dans Angular | [Capture](docs/screenshots/final/08-notifications.png) |
 | Arrêt puis redémarrage contrôlé du consommateur | **Réussi avec un vrai broker Kafka KRaft de test** : 0 notification avant reprise, 1 après redémarrage | [Journal](docs/validation/Preuve_reprise_Kafka.png) |
 | Rejeu du même eventId | **Réussi avec Kafka** : deux livraisons aux offsets 0 et 1, une seule notification persistante | [Journal](docs/validation/Preuve_reprise_Kafka.png) |
@@ -565,6 +565,14 @@ Le client1 possède cinq demandes de crédit déposées depuis Angular et Telegr
 **Validation unitaire du dialogue : 7 tests réussis, aucun échec (MCP simulé).**
 
 ![Tests Telegram : 7 réussis](docs/validation/Preuve_tests_unitaires_Telegram.png)
+
+**Annulation avant confirmation : démonstration sur Telegram, 27 décembre 2026 à 23 h 00.**
+
+Le compte Telegram associé demande un crédit fictif de **25 000 MAD sur 24 mois** en langage naturel. Le bot affiche un récapitulatif et attend une confirmation explicite. L'utilisateur répond « annuler » ; le bot indique qu'aucun nouveau dépôt n'a été effectué. La commande `/statut` renvoie ensuite les cinq références existantes, identiques à celles de l'historique de client1, sans nouvelle demande à 25 000 MAD.
+
+![Annulation réelle d'une demande de crédit Telegram avant confirmation, puis suivi des cinq demandes existantes](docs/validation/telegram-annulation-reelle.webp)
+
+**Résultat constaté :** le brouillon a été annulé sans dépôt supplémentaire visible. Cette démonstration complète le test unitaire `interruptedDepositNeverCallsCreation` qui vérifie l'absence d'appel à l'outil de création avant confirmation.
 
 #### Kafka — reprise et rejeu du même événement
 
