@@ -524,11 +524,11 @@ Le script de démonstration crée une demande fictive supplémentaire, vérifie 
 | Un client tente d'accéder au tableau de bord et de décider | HTTP 403 pour les deux opérations, tests HTTP isolés réussis | [Journal](docs/validation/Preuve_HTTP_403_404.png) |
 | Annulation Telegram avant confirmation | Aucun appel à l'outil de création ; 7 tests unitaires réussis, aucun échec | [Journal](docs/validation/Preuve_tests_unitaires_Telegram.png) |
 | Notifications reçues après décision | 4 notifications visibles dans Angular | [Capture](docs/screenshots/final/08-notifications.png) |
-| Arrêt puis redémarrage contrôlé du consommateur | Scénario d'intégration à exécuter sur Docker : Keycloak était inaccessible lors du lancement du script | [Script](scripts/test-credit-demo.ps1) |
-| Rejeu du même eventId | Une ligne avant et après rejeu local | [Journal](docs/validation/Preuve_rejeu_local.png) |
+| Arrêt puis redémarrage contrôlé du consommateur | **Réussi avec un vrai broker Kafka KRaft de test** : 0 notification avant reprise, 1 après redémarrage | [Journal](docs/validation/Preuve_reprise_Kafka.png) |
+| Rejeu du même eventId | **Réussi avec Kafka** : deux livraisons aux offsets 0 et 1, une seule notification persistante | [Journal](docs/validation/Preuve_reprise_Kafka.png) |
 | Extension /status | Statuts et références des demandes renvoyés sur Telegram | [Capture](docs/screenshots/complement/06-telegram-mcp.png) |
 
-Les tests HTTP isolés utilisent le vrai contrôleur, le service et la chaîne Spring Security, avec une base H2 et un décodeur JWT de test (sans Keycloak ni Gateway). Les tests Telegram utilisent JUnit et un MCP simulé. Le rejeu isolé appelle directement le vrai consommateur : H2 en mode PostgreSQL avec adaptation de la syntaxe `ON CONFLICT`, sans broker Kafka. Ces preuves sont issues de journaux d'exécution réels, distincts de la validation d'intégration Docker.
+Les tests HTTP isolés utilisent le vrai contrôleur, le service et la chaîne Spring Security, avec une base H2 et un décodeur JWT de test (sans Keycloak ni Gateway). Les tests Telegram utilisent JUnit et un MCP simulé. Le test de reprise et de rejeu utilise un vrai broker Apache Kafka 3.8.1 KRaft, un client Kafka de test avec le groupe `credit-notifications-v1`, la méthode réelle `Notifications.consume` et une base H2 avec adaptation de la syntaxe `ON CONFLICT`. Ces journaux sont réels : la validation avec ce broker isolé est réussie, tandis que l'exécution complète de Docker Compose avec le PostgreSQL et la Gateway du projet reste distincte.
 
 #### Telegram — démonstration et tests
 
@@ -539,6 +539,14 @@ Les tests HTTP isolés utilisent le vrai contrôleur, le service et la chaîne S
 **Validation unitaire du dialogue : 7 tests réussis, aucun échec (MCP simulé).**
 
 ![Tests Telegram : 7 réussis](docs/validation/Preuve_tests_unitaires_Telegram.png)
+
+#### Kafka — reprise et rejeu du même événement
+
+Le consommateur est arrêté (le groupe Kafka compte 0 membre actif). Le broker acquitte l'événement `credit.decided` envoyé pendant l'arrêt. Après la reprise avec le même groupe de consommation, le vrai gestionnaire de notifications enregistre une notification pour client1. Le même événement est ensuite rejoué à un nouvel offset : le nombre de lignes reste égal à 1.
+
+![Test Kafka réel : arrêt, reprise et rejeu sans doublon](docs/validation/Preuve_reprise_Kafka.png)
+
+[Journal brut Kafka](docs/validation/kafka-restart-output.txt) · [Source du test de reprise](docs/validation/KafkaRestartEvidence.java) · [Adaptateur SQL de la base de test](docs/validation/NotificationEvidence.java).
 
 <details>
 <summary>Autres journaux et captures de validation</summary>

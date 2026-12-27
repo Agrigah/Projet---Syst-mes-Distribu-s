@@ -1,0 +1,16 @@
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Real Apache Kafka 3.8.1 KRaft test broker: localhost:61126
+Actual Notifications.consume + H2 fixture, SQL ON CONFLICT adaptation
+Fictitious eventId: 00000000-0000-4000-8000-000000000043
+PASS | consumer group assigned to real Kafka partition
+PASS | consumer stopped: 0 active members in group
+Kafka acknowledged credit.decided at offset 0 while consumer was stopped
+PASS | before restart: 0 notifications persisted
+Kafka delivered event at offset 0; offset committed
+PASS | after restart: 1 notification persisted for client1
+Same eventId replayed at Kafka offset 1
+Kafka delivered event at offset 1; offset committed
+PASS | after Kafka replay: still exactly 1 notification
+RESULT: REAL KAFKA RESTART AND REPLAY TEST PASSED
