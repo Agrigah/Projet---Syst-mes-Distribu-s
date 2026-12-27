@@ -530,10 +530,18 @@ Le script de démonstration crée une demande fictive supplémentaire, vérifie 
 
 Les tests HTTP isolés utilisent le vrai contrôleur, le service et la chaîne Spring Security, avec une base H2 et un décodeur JWT de test (sans Keycloak ni Gateway). Les tests Telegram utilisent JUnit et un MCP simulé. Le rejeu isolé appelle directement le vrai consommateur : H2 en mode PostgreSQL avec adaptation de la syntaxe `ON CONFLICT`, sans broker Kafka. Ces preuves sont issues de journaux d'exécution réels, distincts de la validation d'intégration Docker.
 
-<details>
-<summary>Journaux et captures de validation</summary>
+#### Telegram — démonstration et tests
+
+**Dépôt du crédit et suivi via `/status` :**
+
+![Conversation Telegram E-Bank : association, demande de crédit, confirmation et suivi des statuts](docs/screenshots/complement/06-telegram-mcp.png)
+
+**Validation unitaire du dialogue : 7 tests réussis, aucun échec (MCP simulé).**
 
 ![Tests Telegram : 7 réussis](docs/validation/Preuve_tests_unitaires_Telegram.png)
+
+<details>
+<summary>Autres journaux et captures de validation</summary>
 
 ![Isolation et autorisations HTTP : 5 contrôles réussis](docs/validation/Preuve_HTTP_403_404.png)
 
