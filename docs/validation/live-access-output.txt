@@ -1,0 +1,9 @@
+client1 : 5 demandes
+client2 : 0 demandes
+Reference Telegram deja traitee : CR-074e2ceb-a521-402f-980c-b6527c651cf9
+PASS | client1 consulte sa demande Telegram | HTTP 200
+PASS | client2 consulte la demande Telegram de client1 (acces interdit) | HTTP 403
+PASS | client2 accede au tableau de bord conseiller | HTTP 403
+PASS | client2 tente une decision sur une demande deja traitee | HTTP 403
+PASS | conseiller accede a son tableau de bord | HTTP 200
+5 CONTROLES HTTP REELS REUSSIS

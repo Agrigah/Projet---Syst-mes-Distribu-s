@@ -520,8 +520,8 @@ Le script de démonstration crée une demande fictive supplémentaire, vérifie 
 | Scénario | Résultat constaté | Preuve |
 | --- | --- | --- |
 | Client1 dépose par Angular et Telegram | Deux canaux dans le même historique | [Historique](docs/screenshots/final/07-mes-credits.png) |
-| Client2 consulte une demande de client1 | HTTP 404, test HTTP isolé réussi | [Journal](docs/validation/Preuve_HTTP_403_404.png) |
-| Un client tente d'accéder au tableau de bord et de décider | HTTP 403 pour les deux opérations, tests HTTP isolés réussis | [Journal](docs/validation/Preuve_HTTP_403_404.png) |
+| Client2 consulte une demande de client1 | **HTTP 403 sur l'API déployée**, HTTP 404 en test isolé : accès interdit dans les deux cas | [Journal réel](docs/validation/Preuve_HTTP_API_reelle.png) |
+| Un client tente d'accéder au tableau de bord et de décider | **HTTP 403 pour les deux opérations**, vérifié sur l'API déployée et en test isolé | [Journal réel](docs/validation/Preuve_HTTP_API_reelle.png) |
 | Annulation Telegram avant confirmation | Aucun appel à l'outil de création ; 7 tests unitaires réussis, aucun échec | [Journal](docs/validation/Preuve_tests_unitaires_Telegram.png) |
 | Notifications reçues après décision | 4 notifications visibles dans Angular | [Capture](docs/screenshots/final/08-notifications.png) |
 | Arrêt puis redémarrage contrôlé du consommateur | **Réussi avec un vrai broker Kafka KRaft de test** : 0 notification avant reprise, 1 après redémarrage | [Journal](docs/validation/Preuve_reprise_Kafka.png) |
@@ -529,6 +529,32 @@ Le script de démonstration crée une demande fictive supplémentaire, vérifie 
 | Extension /status | Statuts et références des demandes renvoyés sur Telegram | [Capture](docs/screenshots/complement/06-telegram-mcp.png) |
 
 Les tests HTTP isolés utilisent le vrai contrôleur, le service et la chaîne Spring Security, avec une base H2 et un décodeur JWT de test (sans Keycloak ni Gateway). Les tests Telegram utilisent JUnit et un MCP simulé. Le test de reprise et de rejeu utilise un vrai broker Apache Kafka 3.8.1 KRaft, un client Kafka de test avec le groupe `credit-notifications-v1`, la méthode réelle `Notifications.consume` et une base H2 avec adaptation de la syntaxe `ON CONFLICT`. Ces journaux sont réels : la validation avec ce broker isolé est réussie, tandis que l'exécution complète de Docker Compose avec le PostgreSQL et la Gateway du projet reste distincte.
+
+#### Isolation des comptes clients — vérification sur l'application réelle
+
+Le client1 possède cinq demandes de crédit déposées depuis Angular et Telegram. Avec le compte **client2**, la vue d'ensemble affiche zéro demande et zéro notification ; l'historique ne contient aucune demande de client1.
+
+**Vue d'ensemble de client2 :**
+
+![Vue d'ensemble client2 : zéro demande et zéro notification](docs/validation/client2-vue-ensemble.webp)
+
+**Historique client2 :**
+
+![Mes crédits de client2 : aucune demande](docs/validation/client2-mes-credits.webp)
+
+**Contrôles HTTP sur l'API déployée via la Gateway et les jetons Keycloak : 5/5 réussis.**
+
+| Contrôle réel | Résultat |
+| --- | --- |
+| Client1 consulte sa propre demande Telegram | HTTP 200 |
+| Client2 tente de consulter la demande Telegram de client1 | HTTP 403 |
+| Client2 tente d'accéder au tableau de bord conseiller | HTTP 403 |
+| Client2 tente de décider sur une demande déjà traitée | HTTP 403 |
+| Le conseiller consulte son tableau de bord | HTTP 200 |
+
+![Résultats des cinq contrôles HTTP réels](docs/validation/Preuve_HTTP_API_reelle.png)
+
+[Journal brut des contrôles HTTP réels](docs/validation/live-access-output.txt). L'accès inter-client renvoie HTTP 403 sur le déploiement réel (HTTP 404 dans le test MockMvc isolé). Les captures et les cinq contrôles établissent l'isolation des comptes ainsi que l'interdiction des actions réservées au conseiller.
 
 #### Telegram — démonstration et tests
 
