@@ -1,0 +1,10 @@
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Actual Notifications.consume / H2 PostgreSQL mode
+SQL adapter: ON CONFLICT(event_id) DO NOTHING -> ON CONFLICT DO NOTHING
+No Kafka broker: direct delivery of identical event payload
+eventId = 00000000-0000-4000-8000-000000000042
+First delivery: persisted rows = 1
+Replay same eventId: persisted rows = 1
+PASS | one persisted notification after local replay

@@ -3,11 +3,22 @@
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $root
-$base='http://localhost:9999/api/credits'
-$noticeUrl='http://localhost:9999/api/notifications'
+$base='http://127.0.0.1:9999/api/credits'
+$noticeUrl='http://127.0.0.1:9999/api/notifications'
+$oidc='http://127.0.0.1:8080/realms/ebank'
 
 function Get-Token([string]$user){
-  (Invoke-RestMethod -Method Post -Uri 'http://localhost:8080/realms/ebank/protocol/openid-connect/token' -ContentType 'application/x-www-form-urlencoded' -Body @{client_id='ebank-demo-cli';grant_type='password';username=$user;password='Demo123!'} -TimeoutSec 20).access_token
+  for($attempt=1;$attempt -le 6;$attempt++){
+    try{
+      $response=Invoke-RestMethod -Method Post -Uri "$oidc/protocol/openid-connect/token" -ContentType 'application/x-www-form-urlencoded' -Body @{client_id='ebank-demo-cli';grant_type='password';username=$user;password='Demo123!'} -TimeoutSec 20
+      if(!$response.access_token){throw 'Reponse Keycloak sans access_token.'}
+      return $response.access_token
+    }catch{
+      if($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -lt 500){throw "Keycloak a refuse le compte de demonstration $user (HTTP $([int]$_.Exception.Response.StatusCode)). Verifiez le realm ebank et ebank-demo-cli."}
+      if($attempt -eq 6){throw "Keycloak inaccessible sur le port 8080. Executez : docker compose logs --tail=100 keycloak. Derniere erreur : $($_.Exception.Message)"}
+      Start-Sleep -Seconds 5
+    }
+  }
 }
 function Assert-Test([bool]$condition,[string]$label){
   if(!$condition){throw "ECHEC : $label"}; Write-Host "OK : $label" -ForegroundColor Green
@@ -26,15 +37,17 @@ function Wait-Until([scriptblock]$predicate,[int]$timeoutSeconds,[string]$label)
 }
 try{
   Write-Host '=== 1. INFRASTRUCTURE ==='
-  & docker compose up -d --wait kafka credit-db notification-db
+  & docker compose up -d --wait --wait-timeout 420 kafka credit-db notification-db
   if($LASTEXITCODE -ne 0){throw 'Kafka ou les bases ne sont pas prets.'}
-  & docker compose up -d notificationservice
-  if($LASTEXITCODE -ne 0){throw 'Impossible de demarrer notificationservice.'}
+  & docker compose up -d keycloak creditservice notificationservice gatewayservice
+  if($LASTEXITCODE -ne 0){throw 'Impossible de demarrer Keycloak, Credit Service, Notification Service ou Gateway.'}
+  Wait-Until {try{$discovery=Invoke-RestMethod -Uri "$oidc/.well-known/openid-configuration" -TimeoutSec 5;return ($discovery.issuer -eq 'http://localhost:8080/realms/ebank' -and [bool]$discovery.token_endpoint)}catch{return $false}} 240 'realm ebank pret (Keycloak)'
 
   Write-Host '=== 2. IDENTITES ET SECURITE ==='
   $hc=@{Authorization='Bearer '+(Get-Token 'client1')}
   $h2=@{Authorization='Bearer '+(Get-Token 'client2')}
   $ha=@{Authorization='Bearer '+(Get-Token 'conseiller')}
+  Wait-Until {try{Invoke-RestMethod -Uri $base -Headers $hc -TimeoutSec 5 | Out-Null;return $true}catch{return $false}} 180 'Gateway et API de credit pretes avec le JWT client'
   $existing=Invoke-RestMethod -Uri $base -Headers $hc -TimeoutSec 20
   $telegram=@($existing|Where-Object {$_.channel -eq 'TELEGRAM'}|Select-Object -First 1)
   $angular=@($existing|Where-Object {$_.channel -eq 'ANGULAR'}|Select-Object -First 1)

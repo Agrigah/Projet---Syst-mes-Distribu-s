@@ -515,6 +515,48 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test-security.ps1
 
 Le script de démonstration crée une demande fictive supplémentaire, vérifie les autorisations et le tableau de bord, arrête temporairement le consommateur, traite la demande, redémarre le consommateur et rejoue le même événement. Il préserve les deux demandes existantes. Le client de test `ebank-demo-cli` utilise le password grant uniquement pour la démonstration locale ; Angular utilise Authorization Code + PKCE.
 
+### Preuves d'exécution du 27 décembre 2026
+
+| Scénario | Résultat constaté | Preuve |
+| --- | --- | --- |
+| Client1 dépose par Angular et Telegram | Deux canaux dans le même historique | [Historique](docs/screenshots/final/07-mes-credits.png) |
+| Client2 consulte une demande de client1 | HTTP 404, test HTTP isolé réussi | [Journal](docs/validation/Preuve_HTTP_403_404.png) |
+| Un client tente d'accéder au tableau de bord et de décider | HTTP 403 pour les deux opérations, tests HTTP isolés réussis | [Journal](docs/validation/Preuve_HTTP_403_404.png) |
+| Annulation Telegram avant confirmation | Aucun appel à l'outil de création ; 7 tests unitaires réussis, aucun échec | [Journal](docs/validation/Preuve_tests_unitaires_Telegram.png) |
+| Notifications reçues après décision | 4 notifications visibles dans Angular | [Capture](docs/screenshots/final/08-notifications.png) |
+| Arrêt puis redémarrage contrôlé du consommateur | Scénario d'intégration à exécuter sur Docker : Keycloak était inaccessible lors du lancement du script | [Script](scripts/test-credit-demo.ps1) |
+| Rejeu du même eventId | Une ligne avant et après rejeu local | [Journal](docs/validation/Preuve_rejeu_local.png) |
+| Extension /status | Statuts et références des demandes renvoyés sur Telegram | [Capture](docs/screenshots/complement/06-telegram-mcp.png) |
+
+Les tests HTTP isolés utilisent le vrai contrôleur, le service et la chaîne Spring Security, avec une base H2 et un décodeur JWT de test (sans Keycloak ni Gateway). Les tests Telegram utilisent JUnit et un MCP simulé. Le rejeu isolé appelle directement le vrai consommateur : H2 en mode PostgreSQL avec adaptation de la syntaxe `ON CONFLICT`, sans broker Kafka. Ces preuves sont issues de journaux d'exécution réels, distincts de la validation d'intégration Docker.
+
+<details>
+<summary>Journaux et captures de validation</summary>
+
+![Tests Telegram : 7 réussis](docs/validation/Preuve_tests_unitaires_Telegram.png)
+
+![Isolation et autorisations HTTP : 5 contrôles réussis](docs/validation/Preuve_HTTP_403_404.png)
+
+![Rejeu local : une seule notification](docs/validation/Preuve_rejeu_local.png)
+
+Journaux bruts : [Telegram](docs/validation/telegram-tests-output.txt) · [HTTP](docs/validation/security-tests-output.txt) · [Rejeu](docs/validation/notification-tests-output.txt).
+
+Sources des exécutions isolées : [JUnit Telegram](docs/validation/RunTelegramTests.java) · [MockMvc](docs/validation/SecurityEvidence.java) · [Rejeu local](docs/validation/NotificationEvidence.java).
+
+</details>
+
+### Préparation de Keycloak pour les vérifications
+
+Le script démarre désormais Keycloak, le service de crédit, le service de notifications et la Gateway en plus des dépendances Kafka/PostgreSQL. Il attend la découverte OIDC, récupère les jetons des comptes de démonstration, puis vérifie la disponibilité de l'API de crédit avant de poursuivre. Les connexions locales utilisent IPv4 (`127.0.0.1`) ; l'issuer Keycloak reste `http://localhost:8080/realms/ebank`.
+
+En cas de connexion interrompue lors de la récupération des jetons :
+
+```powershell
+docker compose ps -a keycloak gatewayservice creditservice notificationservice
+docker compose logs --tail=100 keycloak
+powershell -ExecutionPolicy Bypass -File .\scripts\test-credit-demo.ps1
+```
+
 ---
 
 **E-Bank — Projet Systèmes distribués / Microservices**  

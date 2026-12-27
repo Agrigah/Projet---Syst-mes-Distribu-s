@@ -1,0 +1,11 @@
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Spring MockMvc / actual CreditController, CreditService, SecurityConfig
+H2 fixture database / simulated JWT decoder (no Keycloak or Gateway)
+Client1 GET own credit | HTTP 200 | expected 200 | PASS
+Client2 GET credit of client1 | HTTP 404 | expected 404 | PASS
+Client1 GET advisor dashboard | HTTP 403 | expected 403 | PASS
+Client1 POST advisor decision | HTTP 403 | expected 403 | PASS
+Advisor GET advisor dashboard | HTTP 200 | expected 200 | PASS
+5/5 HTTP assertions passed
