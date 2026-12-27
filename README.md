@@ -15,7 +15,7 @@ E-Bank est une application bancaire basée sur une architecture microservices. C
 - [Démonstration et captures d'écran](#démonstration-et-captures-décran)
 - [API et sécurité](#api-et-sécurité)
 - [Kafka et notifications](#kafka-et-notifications)
-- [Tests et validation](#tests-et-validation)
+- [Scripts de vérification](#scripts-de-vérification)
 
 ## Fonctionnalités
 
@@ -268,7 +268,7 @@ Ne pas utiliser `docker compose down -v` pour une mise à jour : cette commande 
 4. Dans **Mes crédits**, vérifier les références et les deux canaux. Se connecter comme `conseiller`, renseigner un motif explicite et traiter la demande Telegram.
 5. Revenir dans l’espace client, vérifier le statut et la notification. Envoyer « Quel est le statut de mes demandes ? » ou `/status` pour présenter l'extension.
 
-### Résultats observés le 27 décembre 2026
+### Démonstration fonctionnelle du 27 décembre 2026
 
 Les captures de la version finale montrent le même client authentifié (`client1`) avec cinq demandes distinctes déposées par Angular et Telegram. Le dossier de 30 000 MAD sur 24 mois a été confirmé dans Telegram, puis accepté par le conseiller. La demande Angular de 20 000 MAD sur 12 mois demeure en attente.
 
@@ -280,7 +280,7 @@ Les captures de la version finale montrent le même client authentifié (`client
 | Telegram | 15 000 | 12 mois | Acceptée |
 | Angular | 1 000 | 5 mois | Acceptée |
 
-**Indicateurs visibles :** 5 demandes, 1 en attente, 3 acceptées, 1 refusée, délai moyen de 16,75 h pour les demandes traitées et 4 notifications de décision. Ces chiffres décrivent les données fictives du moment, pas un résultat de performance.
+**Indicateurs du tableau de bord :** 5 demandes, 1 en attente, 3 acceptées, 1 refusée, délai moyen de 16,75 h pour les demandes traitées et 4 notifications de décision. La démonstration utilise des données fictives.
 
 ### Galerie de la version finale
 
@@ -433,8 +433,6 @@ Assistant IA de conseiller, découverte de services historiques par Eureka et br
 
 Retrouvez toutes les captures dans la [galerie indexée](docs/screenshots/final/README.md).
 
-> **Périmètre des preuves :** les captures démontrent les demandes des deux canaux, les états et notifications visibles. Les refus d’accès HTTP 403/404, l’annulation avant confirmation, la reprise contrôlée après arrêt du consommateur, le rejeu du même `eventId` sans doublon et le provisionnement réel d’un nouveau compte sont à vérifier séparément selon la [grille des scénarios](docs/scenarios.md).
-
 ## API et sécurité
 
 Les API exposées à Angular passent par la Gateway. Les droits sont contrôlés côté serveur et non seulement masqués dans le menu de l'interface.
@@ -503,9 +501,9 @@ docker compose exec notification-db psql -U ebank -d notifications -c "select ev
 
 Résultat attendu : une seule notification par eventId. Ces commandes concernent uniquement la démonstration locale.
 
-## Tests et validation
+## Scripts de vérification
 
-Exécuter [les scénarios à démontrer](docs/scenarios.md) sur des données fictives.
+Les scripts fournis permettent de reproduire la démonstration et de contrôler les autorisations, le traitement des crédits et la consommation des événements Kafka sur des données fictives. Voir les [scénarios techniques](docs/scenarios.md).
 
 ```powershell
 # Après avoir déposé une demande depuis chacun des deux canaux :
@@ -516,23 +514,6 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test-security.ps1
 ```
 
 Le script de démonstration crée une demande fictive supplémentaire, vérifie les autorisations et le tableau de bord, arrête temporairement le consommateur, traite la demande, redémarre le consommateur et rejoue le même événement. Il préserve les deux demandes existantes. Le client de test `ebank-demo-cli` utilise le password grant uniquement pour la démonstration locale ; Angular utilise Authorization Code + PKCE.
-
-| Scénario | Résultat attendu | État de preuve |
-|---|---|---|
-| Dépôt Angular et Telegram sous client1 | Deux références et deux canaux | Observé dans les captures de démonstration |
-| Traitement de la demande Telegram | Statut accepté et compteur mis à jour | Observé dans les captures de démonstration |
-| Extension `/status` | Statuts identiques à Angular | Observé dans les captures de démonstration |
-| Client2 consulte la demande de client1 | HTTP 404 | À confirmer par le script |
-| Client accède au dashboard ou prend une décision | HTTP 403 | À confirmer par le script |
-| Filtre de dates et délai moyen | Statistiques cohérentes | À confirmer par le script |
-| Telegram interrompu avant confirmation | Aucune demande supplémentaire | À vérifier manuellement |
-| Notification après redémarrage | Une notification visible | 4 notifications visibles ; arrêt/reprise contrôlés à confirmer par le script |
-| Rejeu du même eventId | Aucun doublon | À confirmer par le script |
-| Création d'un accès client depuis Angular | Compte Keycloak CLIENT utilisable | Formulaire visible ; création et connexion à vérifier |
-
-### Limites de la démonstration
-
-Ce projet est conçu pour l'apprentissage et le réseau local, pas pour un système bancaire de production. Les services historiques restent isolés sur le réseau Docker. La création d'un accès Keycloak et celle d'une fiche client utilisent une orchestration avec compensation ; la suppression historique d'une fiche ne révoque pas automatiquement son compte Keycloak. En production, il faudrait ajouter TLS, sécuriser Kafka, isoler davantage les services, gérer la rotation des secrets, rendre persistantes les données historiques et renforcer le cycle de vie des identités.
 
 ---
 
