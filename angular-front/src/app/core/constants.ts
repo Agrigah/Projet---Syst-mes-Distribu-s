@@ -2,8 +2,8 @@
 export const API_URL = 'http://localhost:9999';
 
 export const ACCOUNT_TYPES = [
-  { value: 'CURRENT-ACCOUNT', label: 'Compte courant', color: '#087f73' },
-  { value: 'SAVING-ACCOUNT', label: 'Compte épargne', color: '#2798be' }
+  { value: 'CURRENT-ACCOUNT', label: 'Compte courant', color: 'var(--chart-current)' },
+  { value: 'SAVING-ACCOUNT', label: 'Compte épargne', color: 'var(--chart-savings)' }
 ];
 
 export function accountTypeLabel(type: string): string {
@@ -15,7 +15,7 @@ export function initials(name: string | undefined): string {
   return name.trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() ?? '').join('');
 }
 
-const AVATAR_COLORS = ['#087f73', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+const AVATAR_COLORS = ['#a63815', '#ae5c16', '#85402a', '#906000', '#b14335', '#704057', '#67534a'];
 export function avatarColor(seed: number | string | undefined): string {
   const n = typeof seed === 'number' ? seed : [...String(seed ?? '')].reduce((a, c) => a + c.charCodeAt(0), 0);
   return AVATAR_COLORS[Math.abs(n) % AVATAR_COLORS.length];

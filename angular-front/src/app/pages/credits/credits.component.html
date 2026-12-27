@@ -12,7 +12,7 @@
       <article class="credit-kpi"><span class="metric-icon amber"><i class="bi bi-hourglass-split"></i></span><div><small>En attente</small><strong>{{statsLoaded?stats.pending:'—'}}</strong></div></article>
       <article class="credit-kpi"><span class="metric-icon green"><i class="bi bi-check-circle"></i></span><div><small>Acceptées</small><strong>{{statsLoaded?stats.accepted:'—'}}</strong></div></article>
       <article class="credit-kpi"><span class="metric-icon red"><i class="bi bi-x-circle"></i></span><div><small>Refusées</small><strong>{{statsLoaded?stats.refused:'—'}}</strong></div></article>
-      <article class="credit-kpi"><span class="metric-icon teal"><i class="bi bi-stopwatch"></i></span><div><small>Délai moyen</small><strong>{{statsLoaded?averageDelay:'—'}}</strong>@if(statsLoaded && stats.averageHours!==null){<small>{{stats.averageHours|number:'1.0-4'}} h</small>}</div></article>
+      <article class="credit-kpi"><span class="metric-icon brand-tone"><i class="bi bi-stopwatch"></i></span><div><small>Délai moyen</small><strong>{{statsLoaded?averageDelay:'—'}}</strong>@if(statsLoaded && stats.averageHours!==null){<small>{{stats.averageHours|number:'1.0-4'}} h</small>}</div></article>
     </div>
     <ng-container *ngTemplateOutlet="requestTable"></ng-container>
   } @else if(auth.customer){
@@ -28,13 +28,13 @@
           <div class="hero-visual" aria-hidden="true"><div class="hero-circle circle-one"></div><div class="hero-circle circle-two"></div><div class="hero-card"><div class="hero-card-top"><i class="bi bi-bank2"></i><span>E-Bank</span></div><div class="hero-card-lines"><span></span><span></span></div><i class="bi bi-shield-check hero-shield"></i></div></div>
         </div>
         <div class="credit-kpis">
-          <article class="credit-kpi"><span class="metric-icon teal"><i class="bi bi-folder2-open"></i></span><div><small>Total des demandes</small><strong>{{requestsLoaded?requests.length:'—'}}</strong></div></article>
+          <article class="credit-kpi"><span class="metric-icon brand-tone"><i class="bi bi-folder2-open"></i></span><div><small>Total des demandes</small><strong>{{requestsLoaded?requests.length:'—'}}</strong></div></article>
           <article class="credit-kpi"><span class="metric-icon amber"><i class="bi bi-hourglass-split"></i></span><div><small>En attente</small><strong>{{requestsLoaded?pending:'—'}}</strong></div></article>
           <article class="credit-kpi"><span class="metric-icon green"><i class="bi bi-check-circle"></i></span><div><small>Acceptées</small><strong>{{requestsLoaded?accepted:'—'}}</strong></div></article>
           <article class="credit-kpi"><span class="metric-icon red"><i class="bi bi-x-circle"></i></span><div><small>Refusées</small><strong>{{requestsLoaded?refused:'—'}}</strong></div></article>
         </div>
         <div class="client-quick-grid">
-          <a class="quick-action" routerLink="/client/requests"><span class="metric-icon teal"><i class="bi bi-file-earmark-text"></i></span><div><strong>Suivre mes crédits</strong><small>Consulter le détail de vos demandes</small></div><i class="bi bi-chevron-right"></i></a>
+          <a class="quick-action" routerLink="/client/requests"><span class="metric-icon brand-tone"><i class="bi bi-file-earmark-text"></i></span><div><strong>Suivre mes crédits</strong><small>Consulter le détail de vos demandes</small></div><i class="bi bi-chevron-right"></i></a>
           <a class="quick-action" routerLink="/client/notifications"><span class="metric-icon amber"><i class="bi bi-bell"></i></span><div><strong>Notifications</strong><small>{{noticesLoaded ? notifications.length+' notification(s)' : 'Consulter vos décisions'}}</small></div><i class="bi bi-chevron-right"></i></a>
           <a class="quick-action" routerLink="/client/telegram"><span class="metric-icon sky"><i class="bi bi-telegram"></i></span><div><strong>Mon compte Telegram</strong><small>{{linkLoaded ? (linked?'Compte associé':'Associer mon compte'):'Gérer la liaison'}}</small></div><i class="bi bi-chevron-right"></i></a>
         </div>
@@ -61,7 +61,7 @@
             </div>
           </article>
           <article class="card-x"><header class="card-x-head"><h2>Comment ça marche ?</h2></header><div class="panel-body process-list">
-            <div><span class="metric-icon teal"><i class="bi bi-pencil-square"></i></span><div><strong>1. Déposez votre demande</strong><p>Confirmez le montant et la durée. Une référence unique vous sera attribuée.</p></div></div>
+            <div><span class="metric-icon brand-tone"><i class="bi bi-pencil-square"></i></span><div><strong>1. Déposez votre demande</strong><p>Confirmez le montant et la durée. Une référence unique vous sera attribuée.</p></div></div>
             <div><span class="metric-icon amber"><i class="bi bi-hourglass-split"></i></span><div><strong>2. Analyse du conseiller</strong><p>Votre demande reste en attente jusqu'à la décision.</p></div></div>
             <div><span class="metric-icon green"><i class="bi bi-bell"></i></span><div><strong>3. Recevez la décision</strong><p>Retrouvez le statut et le motif dans vos crédits et vos notifications.</p></div></div>
           </div></article>

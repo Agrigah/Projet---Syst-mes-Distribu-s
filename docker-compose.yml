@@ -21,9 +21,20 @@ services:
     volumes:
       - ./keycloak/ebank-realm.json:/opt/keycloak/data/import/ebank-realm.json:ro
       - keycloak-data:/opt/keycloak/data
+  kafka-init:
+    image: apache/kafka:3.9.1
+    # The image runs Kafka as appuser (1000:1000). A new or restored named
+    # volume may belong to root; repair ownership before the broker starts.
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["chown -R 1000:1000 /tmp/kraft-combined-logs && chmod -R u+rwX /tmp/kraft-combined-logs"]
+    volumes: ["kafka-data:/tmp/kraft-combined-logs"]
+    restart: "no"
   kafka:
     image: apache/kafka:3.9.1
     restart: unless-stopped
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
     environment:
       KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
       KAFKA_NODE_ID: 1
@@ -42,10 +53,13 @@ services:
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
     volumes: ["kafka-data:/tmp/kraft-combined-logs"]
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
-      interval: 10s
-      timeout: 10s
-      retries: 15
+      # Check the same advertised listener as the Spring microservices.
+      # Keep diagnostics visible in docker inspect and limit the CLI JVM heap.
+      test: ["CMD-SHELL", "KAFKA_HEAP_OPTS='-Xms32m -Xmx128m' /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list"]
+      start_period: 90s
+      interval: 30s
+      timeout: 35s
+      retries: 8
   credit-db:
     image: postgres:16-alpine
     environment: {POSTGRES_DB: credits, POSTGRES_USER: ebank, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-ebank-demo}"}

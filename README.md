@@ -31,6 +31,17 @@ E-Bank est une application bancaire basée sur une architecture microservices. C
 
 Les deux parcours de dépôt utilisent le **même microservice de crédit**. Une demande confirmée reçoit une référence unique et le statut `PENDING` (*En attente*). Une décision est définitive : elle conserve le statut, le motif et la date de traitement.
 
+### Dialogue naturel sur Telegram
+
+Le client peut parler en français sans utiliser les commandes :
+
+- « Bonjour, je veux un crédit » : le bot demande le montant et la durée.
+- « Bonjour, je veux un crédit de 15 000 DH sur 12 mois » : récapitulatif immédiat.
+- « Quel est le statut de mes demandes ? » : suivi des demandes associées au compte.
+- « Je confirme » : dépôt via MCP uniquement après le récapitulatif. Un simple « oui » ne suffit pas.
+- « Annule ma demande » : abandon du brouillon avant dépôt.
+
+L'association initiale via `/link CODE` (ou `associer CODE`) reste obligatoire. Les commandes `/credit`, `/status`, `/cancel` restent disponibles. La compréhension utilise des règles de langage naturel en français, sans appel à un modèle externe. Les montants sont exprimés en MAD et la durée est convertie en mois (par exemple 2 ans = 24 mois).
 ## Architecture
 
 ![Architecture E-Bank : Angular, Telegram, Keycloak, MCP et Kafka](docs/architecture.svg)
@@ -279,6 +290,8 @@ Le tableau de bord indiquait **1 demande en attente, 1 acceptée, 0 refusée** e
 
 ### Captures de la version finale (24–25 décembre 2026)
 
+> **Évolution visuelle du 27 décembre 2026 :** l’interface E-Bank adopte une palette cuivre, or et crème, avec un thème sombre aux tons bruns. Les captures ci-dessous sont celles de la démonstration des 24–25 décembre et montrent la palette précédente ; les fonctionnalités restent identiques.
+
 Les 13 captures suivantes proviennent de la démonstration réelle sur données fictives. Les champs e-mail et le code Telegram ont été occultés de façon permanente sur les copies destinées au dépôt. Le contenu fonctionnel est conservé.
 
 #### Espace client — vue d’ensemble
@@ -482,3 +495,23 @@ Ce projet est conçu pour l'apprentissage et le réseau local, pas pour un syst�
 
 **E-Bank — Projet Systèmes distribués / Microservices**  
 Travail complémentaire : Angular · Keycloak · Telegram · MCP · Kafka
+### Dépannage des notifications Kafka
+
+Si une décision apparaît dans les crédits mais pas dans les notifications, exécuter depuis la racine du projet :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\repair-notifications.ps1
+```
+
+Ce script démarre les services requis, compare les événements `credit.decided` conservés dans l'outbox aux notifications présentes en base et republie uniquement les événements manquants avec leur référence et leur `eventId` d'origine. Le consommateur Kafka doit enregistrer les notifications. Aucun crédit, volume, offset ni compte n'est supprimé ; si la récupération échoue, consulter les logs affichés pour diagnostiquer la cause.
+#### Kafka : erreur de permissions sur le volume KRaft
+
+Si les logs affichent `AccessDeniedException` sur `bootstrap.checkpoint.tmp`, arrêter uniquement Kafka, réinitialiser les droits de son volume et relancer :
+
+```powershell
+docker compose stop kafka
+docker compose run --rm --no-deps kafka-init
+docker compose up -d --wait --wait-timeout 420 kafka
+```
+
+Le conteneur ponctuel `kafka-init` attribue le volume `kafka-data` à l'utilisateur `1000:1000` attendu par Kafka. Son état `Exited (0)` est normal. Le broker continue de fonctionner sans privilèges root, et les volumes ne sont pas supprimés. Relancer ensuite le script `repair-notifications.ps1` pour récupérer les notifications manquantes.

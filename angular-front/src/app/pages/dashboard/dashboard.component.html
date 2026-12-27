@@ -10,21 +10,21 @@
 } @else {
   <section class="kpi-grid">
     <article class="kpi">
-      <span class="kpi-icon" style="--c:#087f73"><i class="bi bi-people-fill"></i></span>
+      <span class="kpi-icon" style="--c:var(--brand)"><i class="bi bi-people-fill"></i></span>
       <div>
         <small>Clients</small>
         @if (loading()) { <div class="skeleton w-60"></div> } @else { <strong>{{ customers().length }}</strong> }
       </div>
     </article>
     <article class="kpi">
-      <span class="kpi-icon" style="--c:#2798be"><i class="bi bi-credit-card-2-front-fill"></i></span>
+      <span class="kpi-icon" style="--c:var(--gold-ink)"><i class="bi bi-credit-card-2-front-fill"></i></span>
       <div>
         <small>Comptes ouverts</small>
         @if (loading()) { <div class="skeleton w-60"></div> } @else { <strong>{{ accounts().length }}</strong> }
       </div>
     </article>
     <article class="kpi">
-      <span class="kpi-icon" style="--c:#10b981"><i class="bi bi-cash-stack"></i></span>
+      <span class="kpi-icon" style="--c:var(--kpi-balance)"><i class="bi bi-cash-stack"></i></span>
       <div>
         <small>Solde total</small>
         @if (loading()) { <div class="skeleton w-80"></div> } @else {
@@ -33,7 +33,7 @@
       </div>
     </article>
     <article class="kpi">
-      <span class="kpi-icon" style="--c:#f59e0b"><i class="bi bi-graph-up-arrow"></i></span>
+      <span class="kpi-icon" style="--c:var(--brand)"><i class="bi bi-graph-up-arrow"></i></span>
       <div>
         <small>Solde moyen / compte</small>
         @if (loading()) { <div class="skeleton w-80"></div> } @else {

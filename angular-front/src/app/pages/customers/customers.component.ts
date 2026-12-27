@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { forkJoin, timeout, TimeoutError } from 'rxjs';
 import { CustomerService } from '../../core/customer.service';
 import { AccountService } from '../../core/account.service';
 import { BankAccount, Customer } from '../../core/models';
@@ -56,7 +56,7 @@ export class CustomersComponent implements OnInit {
   load() {
     this.loading.set(true);
     this.error.set(null);
-    forkJoin({ customers: this.customerApi.getAll(), accounts: this.accountApi.getAll() }).subscribe({
+    forkJoin({ customers: this.customerApi.getAll(), accounts: this.accountApi.getAll() }).pipe(timeout({ first: 25000 })).subscribe({
       next: ({ customers, accounts }) => {
         this.customers.set(customers);
         this.accounts.set(accounts);
@@ -91,7 +91,9 @@ export class CustomersComponent implements OnInit {
     const request=existing?.id
       ?this.customerApi.createAccess(existing.id,values.username,values.password)
       :this.customerApi.createWithAccess(values);
-    request.subscribe({
+    // Provisioning calls Keycloak and Customer Service in sequence. Bound the
+    // UI wait, but never retry a POST automatically: it may already have succeeded.
+    request.pipe(timeout({ first: 90000 })).subscribe({
       next: result => {
         this.saving.set(false);
         this.closeForm();
@@ -100,10 +102,23 @@ export class CustomersComponent implements OnInit {
       },
       error: e => {
         this.saving.set(false);
-        this.formError.set(e?.error?.message || "Création impossible. Vérifiez Keycloak et la Gateway.");
+        this.formError.set(this.creationError(e));
         this.load();
       }
     });
+  }
+
+  private creationError(e: any): string {
+    if (e instanceof TimeoutError || e?.status === 0 || e?.status === 504) {
+      return 'Le serveur ne répond pas dans le délai prévu. Vérifiez la liste des clients et Keycloak avant de réessayer : la demande a peut-être déjà été traitée.';
+    }
+    if (typeof e?.error?.message === 'string' && e.error.message.trim()) return e.error.message;
+    if (e?.status === 401) return 'Session expirée. Reconnectez-vous puis vérifiez la liste des clients.';
+    if (e?.status === 403) return 'Accès interdit (HTTP 403). Vérifiez le rôle CONSEILLER et la version de la Gateway.';
+    if (e?.status === 409) return 'Identifiant ou e-mail déjà utilisé. Vérifiez les comptes existants.';
+    if (e?.status === 404) return 'API de création introuvable (HTTP 404). Vérifiez la version de la Gateway.';
+    if (e?.status >= 500) return `Service indisponible (HTTP ${e.status}). Vérifiez Gateway, Keycloak et Customer Service avant de réessayer.`;
+    return 'Création impossible. Vérifiez la liste des clients avant de réessayer.';
   }
 
   confirmDelete() {
