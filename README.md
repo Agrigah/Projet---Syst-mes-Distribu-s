@@ -262,135 +262,178 @@ Ne pas utiliser `docker compose down -v` pour une mise à jour : cette commande 
 
 ### Parcours à présenter
 
-1. Se connecter avec `client1` et ouvrir **Nouvelle demande**. Déposer par exemple 1 000 MAD sur 5 mois, récapituler et confirmer.
-2. Dans la rubrique Telegram, générer un code d'association. Envoyer `/link CODE` dans la conversation privée avec le bot.
-3. Dans Telegram, envoyer séparément :
+1. Se connecter avec `client1`, ouvrir **Nouvelle demande**, saisir par exemple 20 000 MAD sur 12 mois, récapituler puis confirmer.
+2. Dans la rubrique Telegram, générer le code d'association à usage unique. Envoyer `/link CODE` au bot dans une conversation privée.
+3. Envoyer au bot : « Bonjour, je souhaite obtenir un crédit de 30 000 DH sur 24 mois ». Vérifier son récapitulatif, puis répondre « Je confirme ».
+4. Dans **Mes crédits**, vérifier les références et les deux canaux. Se connecter comme `conseiller`, renseigner un motif explicite et traiter la demande Telegram.
+5. Revenir dans l’espace client, vérifier le statut et la notification. Envoyer « Quel est le statut de mes demandes ? » ou `/status` pour présenter l'extension.
 
-```text
-/credit
-15000
-12
-CONFIRMER
-```
+### Résultats observés le 27 décembre 2026
 
-4. Dans **Mes crédits**, vérifier les deux demandes et leurs canaux.
-5. Se reconnecter avec `conseiller`, traiter la demande Telegram avec un motif et vérifier le tableau de bord.
-6. Revenir en `client1`, consulter le statut et les notifications. Envoyer `/status` sur Telegram pour présenter l'extension.
+Les captures de la version finale montrent le même client authentifié (`client1`) avec cinq demandes distinctes déposées par Angular et Telegram. Le dossier de 30 000 MAD sur 24 mois a été confirmé dans Telegram, puis accepté par le conseiller. La demande Angular de 20 000 MAD sur 12 mois demeure en attente.
 
-### Résultats observés lors de la démonstration du 24/12/2026
-
-Les captures de la démonstration partagées montrent les deux demandes distinctes rattachées au même client :
-
-| Canal | Montant | Durée | Statut après décision |
+| Canal | Montant (MAD) | Durée | Statut |
 |---|---:|---:|---|
-| Angular | 1 000 MAD | 5 mois | En attente |
-| Telegram | 15 000 MAD | 12 mois | Acceptée |
+| Telegram | 30 000 | 24 mois | Acceptée |
+| Angular | 20 000 | 12 mois | En attente |
+| Telegram | 15 000 | 12 mois | Refusée |
+| Telegram | 15 000 | 12 mois | Acceptée |
+| Angular | 1 000 | 5 mois | Acceptée |
 
-Le tableau de bord indiquait **1 demande en attente, 1 acceptée, 0 refusée** et un délai moyen de **0,0332 h** (environ 2 minutes). La commande Telegram `/status` a affiché les mêmes statuts.
+**Indicateurs visibles :** 5 demandes, 1 en attente, 3 acceptées, 1 refusée, délai moyen de 16,75 h pour les demandes traitées et 4 notifications de décision. Ces chiffres décrivent les données fictives du moment, pas un résultat de performance.
 
-### Captures de la version finale (24–25 décembre 2026)
+### Galerie de la version finale
 
-> **Évolution visuelle du 27 décembre 2026 :** l’interface E-Bank adopte une palette cuivre, or et crème, avec un thème sombre aux tons bruns. Les captures ci-dessous sont celles de la démonstration des 24–25 décembre et montrent la palette précédente ; les fonctionnalités restent identiques.
+Les 21 captures ci-dessous reprennent la nouvelle palette cuivre, or et crème et le mode sombre. Les adresses e-mail visibles et certains éléments locaux ont été masqués sur les copies publiées. Les anciennes captures ont été conservées comme [archives](docs/screenshots/complement/README.md), notamment l'ancienne démonstration du suivi `/status`.
 
-Les 13 captures suivantes proviennent de la démonstration réelle sur données fictives. Les champs e-mail et le code Telegram ont été occultés de façon permanente sur les copies destinées au dépôt. Le contenu fonctionnel est conservé.
 
-#### Espace client — vue d’ensemble
+### Connexion et sécurité
 
-Le client `client1` est authentifié et retrouve ses indicateurs personnels et les crédits déposés sur les deux canaux.
-
-![Vue d’ensemble client](docs/screenshots/complement/01-client-vue-ensemble.webp)
-
-#### Dépôt et historique des crédits
-
-La demande depuis Angular commence par un formulaire de saisie. L’historique confirme que le même client dispose de deux demandes distinctes avec leur canal, leur montant et leur état.
-
-![Nouvelle demande Angular](docs/screenshots/complement/02-nouvelle-demande.webp)
-
-![Historique des demandes du client](docs/screenshots/complement/03-mes-credits.webp)
+La connexion Angular délègue l’authentification à Keycloak. Le realm `ebank` comporte les comptes de démonstration.
 
 <details>
-<summary>Association Telegram et profil du client</summary>
 
-#### Association du compte Telegram
+<summary>Afficher les captures</summary>
 
-L’identité E-Bank est associée au compte du bot.
 
-![Association du compte Telegram](docs/screenshots/complement/04-association-telegram.webp)
 
-#### Profil client
+**Écran de connexion E-Bank**
 
-Session authentifiée Keycloak/OIDC, rôle Client et compte Telegram associé.
+![Écran de connexion E-Bank](docs/screenshots/final/01-connexion-ebank.png)
 
-![Profil client](docs/screenshots/complement/05-profil-client.webp)
+**Authentification OIDC dans Keycloak**
+
+![Authentification OIDC dans Keycloak](docs/screenshots/final/02-connexion-keycloak.png)
+
+**Utilisateurs de démonstration du realm ebank**
+
+![Utilisateurs de démonstration du realm ebank](docs/screenshots/final/03-realm-keycloak.png)
 
 </details>
 
-### Dépôt Telegram via MCP et extension de suivi
+### Espace client
 
-Le bot reçoit le montant de 15 000 MAD et la durée de 12 mois, demande une confirmation explicite, puis communique une référence. La commande `/status` affiche la demande Telegram acceptée et la demande Angular en attente.
+Vue d’ensemble et dépôt Angular, association Telegram, historique des crédits et notifications de décision.
 
-![Conversation Telegram : association, confirmation, référence et suivi](docs/screenshots/complement/06-telegram-mcp.png)
+**Vue d’ensemble du client en thème clair**
 
-### Espace conseiller — décision et indicateurs
+![Vue d’ensemble du client en thème clair](docs/screenshots/final/04-espace-client.png)
 
-Le conseiller consulte les deux dossiers, dispose du filtre de période et voit les compteurs de crédit. Après la décision sur le dossier Telegram : 1 en attente, 1 acceptée, 0 refusée, délai moyen 2 minutes.
+**Formulaire de demande de crédit Angular**
 
-![Pilotage des demandes de crédit](docs/screenshots/complement/07-conseiller-credits.webp)
+![Formulaire de demande de crédit Angular](docs/screenshots/final/06-nouvelle-demande.png)
+
+**Historique : crédits Angular et Telegram**
+
+![Historique : crédits Angular et Telegram](docs/screenshots/final/07-mes-credits.png)
+
+**Quatre notifications de décision reçues**
+
+![Quatre notifications de décision reçues](docs/screenshots/final/08-notifications.png)
+
+### Profil, Telegram et thème sombre
+
+L’utilisateur retrouve sa session et peut associer ou dissocier son compte Telegram.
 
 <details>
-<summary>Thème sombre et traitement d’un dossier en attente</summary>
 
-#### Gestion des crédits – thème sombre
+<summary>Afficher les captures</summary>
 
-Même vue, avec les actions de traitement pour le dossier en attente.
 
-![Gestion des crédits – thème sombre](docs/screenshots/complement/08-conseiller-credits-dark.webp)
+
+**Association sécurisée du compte Telegram**
+
+![Association sécurisée du compte Telegram](docs/screenshots/final/09-association-telegram.png)
+
+**Profil authentifié et rôle Client**
+
+![Profil authentifié et rôle Client](docs/screenshots/final/10-profil-client.png)
+
+**Vue d’ensemble du client en thème sombre**
+
+![Vue d’ensemble du client en thème sombre](docs/screenshots/final/05-espace-client-sombre.png)
 
 </details>
 
-### Autres fonctionnalités bancaires
+### Dépôt Telegram via MCP
 
-Le tableau de bord bancaire (distinct des indicateurs de crédit), les clients, les comptes et l’assistant IA ont également été modernisés.
+Le bot reconnaît le montant et la durée en langage naturel, attend une confirmation explicite, enregistre la demande via MCP et renvoie sa référence.
 
-![Tableau de bord bancaire](docs/screenshots/complement/13-dashboard-bancaire.webp)
+**Dépôt Telegram en langage naturel et confirmation**
+
+![Dépôt Telegram en langage naturel et confirmation](docs/screenshots/final/11-telegram-langage-naturel.png)
+
+### Espace conseiller
+
+Les deux canaux alimentent les mêmes indicateurs et la liste des demandes ; la décision requiert un motif. Le filtre de période est disponible.
+
+**Tableau de bord des crédits et décisions conseiller**
+
+![Tableau de bord des crédits et décisions conseiller](docs/screenshots/final/12-gestion-credits.png)
+
+**Gestion des crédits en thème sombre**
+
+![Gestion des crédits en thème sombre](docs/screenshots/final/13-gestion-credits-sombre.png)
+
+### Gestion bancaire
+
+Tableau de bord global, gestion des clients et des comptes. La capture du formulaire de création de client montre l’interface, pas la réussite de la création dans Keycloak.
 
 <details>
-<summary>Gestion des clients, des comptes bancaires et détail d’un compte</summary>
 
-#### Gestion des clients
+<summary>Afficher les captures</summary>
 
-Fiches clients et nombre de comptes ; adresses e-mail masquées.
 
-![Gestion des clients](docs/screenshots/complement/09-clients.png)
 
-#### Liste des comptes bancaires
+**Tableau de bord bancaire général**
 
-Recherche, filtre par type, pagination et soldes de démonstration.
+![Tableau de bord bancaire général](docs/screenshots/final/14-dashboard-bancaire.png)
 
-![Liste des comptes bancaires](docs/screenshots/complement/10-comptes-bancaires.webp)
+**Gestion des fiches et accès client**
 
-#### Détails d’un compte bancaire
+![Gestion des fiches et accès client](docs/screenshots/final/15-clients.png)
 
-Solde, type, date de création et titulaire ; e-mail masqué.
+**Formulaire de création de client et accès Keycloak**
 
-![Détails d’un compte bancaire](docs/screenshots/complement/11-detail-compte.png)
+![Formulaire de création de client et accès Keycloak](docs/screenshots/final/16-nouveau-client.png)
+
+**Liste et filtre des comptes bancaires**
+
+![Liste et filtre des comptes bancaires](docs/screenshots/final/17-comptes-bancaires.png)
+
+**Création d’un compte bancaire**
+
+![Création d’un compte bancaire](docs/screenshots/final/18-nouveau-compte.png)
 
 </details>
 
+### Assistant IA et infrastructure
+
+Assistant IA de conseiller, découverte de services historiques par Eureka et broker Kafka actif dans Docker.
+
 <details>
-<summary>Assistant IA Gemini connecté aux outils MCP</summary>
 
-#### Assistant IA Gemini
+<summary>Afficher les captures</summary>
 
-Réponse à une question sur les clients via l’assistant connecté aux outils MCP ; adresses e-mail masquées.
 
-![Assistant IA Gemini](docs/screenshots/complement/12-assistant-ia.png)
+
+**Assistant IA : clients et agrégation des soldes**
+
+![Assistant IA : clients et agrégation des soldes](docs/screenshots/final/19-assistant-ia.png)
+
+**Registre Eureka des services historiques**
+
+![Registre Eureka des services historiques](docs/screenshots/final/20-eureka.png)
+
+**Conteneurs Docker et démarrage Kafka**
+
+![Conteneurs Docker et démarrage Kafka](docs/screenshots/final/21-docker-kafka.png)
 
 </details>
 
-Retrouvez les 13 images dans la [galerie des captures](docs/screenshots/complement/README.md). Les captures de la version initiale sont conservées dans [docs/screenshots](docs/screenshots/) comme archives, sans être confondues avec la nouvelle interface.
+Retrouvez toutes les captures dans la [galerie indexée](docs/screenshots/final/README.md).
 
-> **Validation à compléter :** la capture de la vue client indique 0 notification. Elle ne valide donc pas la reprise du consommateur Kafka ni le rejeu idempotent. Les tests API HTTP 403/404, annulation Telegram avant confirmation et notification/rejeu Kafka doivent encore être démontrés conformément à la [grille de scénarios](docs/scenarios.md).
+> **Périmètre des preuves :** les captures démontrent les demandes des deux canaux, les états et notifications visibles. Les refus d’accès HTTP 403/404, l’annulation avant confirmation, la reprise contrôlée après arrêt du consommateur, le rejeu du même `eventId` sans doublon et le provisionnement réel d’un nouveau compte sont à vérifier séparément selon la [grille des scénarios](docs/scenarios.md).
 
 ## API et sécurité
 
@@ -476,16 +519,16 @@ Le script de démonstration crée une demande fictive supplémentaire, vérifie 
 
 | Scénario | Résultat attendu | État de preuve |
 |---|---|---|
-| Dépôt Angular et Telegram sous client1 | Deux références et deux canaux | Observé dans les captures partagées |
-| Traitement de la demande Telegram | Statut accepté et compteur mis à jour | Observé dans les captures partagées |
-| Extension `/status` | Statuts identiques à Angular | Observé dans les captures partagées |
+| Dépôt Angular et Telegram sous client1 | Deux références et deux canaux | Observé dans les captures de démonstration |
+| Traitement de la demande Telegram | Statut accepté et compteur mis à jour | Observé dans les captures de démonstration |
+| Extension `/status` | Statuts identiques à Angular | Observé dans les captures de démonstration |
 | Client2 consulte la demande de client1 | HTTP 404 | À confirmer par le script |
 | Client accède au dashboard ou prend une décision | HTTP 403 | À confirmer par le script |
 | Filtre de dates et délai moyen | Statistiques cohérentes | À confirmer par le script |
 | Telegram interrompu avant confirmation | Aucune demande supplémentaire | À vérifier manuellement |
-| Notification après redémarrage | Une notification visible | À confirmer par le script |
+| Notification après redémarrage | Une notification visible | 4 notifications visibles ; arrêt/reprise contrôlés à confirmer par le script |
 | Rejeu du même eventId | Aucun doublon | À confirmer par le script |
-| Création d'un accès client depuis Angular | Compte Keycloak CLIENT utilisable | Code préparé, test réel à effectuer |
+| Création d'un accès client depuis Angular | Compte Keycloak CLIENT utilisable | Formulaire visible ; création et connexion à vérifier |
 
 ### Limites de la démonstration
 
@@ -495,6 +538,10 @@ Ce projet est conçu pour l'apprentissage et le réseau local, pas pour un syst�
 
 **E-Bank — Projet Systèmes distribués / Microservices**  
 Travail complémentaire : Angular · Keycloak · Telegram · MCP · Kafka
+### Dépannage de la connexion Keycloak
+
+Si Angular répond mais le navigateur affiche `ERR_CONNECTION_REFUSED` sur `localhost:8080`, vérifier `docker compose ps -a keycloak`, puis `docker compose start keycloak` si le conteneur est arrêté. Attendre la fin du démarrage (`docker compose logs --tail=50 keycloak`) avant de recharger Angular. Ne pas supprimer les volumes.
+
 ### Dépannage des notifications Kafka
 
 Si une décision apparaît dans les crédits mais pas dans les notifications, exécuter depuis la racine du projet :
